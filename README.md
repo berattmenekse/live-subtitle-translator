@@ -1,163 +1,262 @@
-# Live Subtitle Translator
+<div align="center">
 
-Live, translated subtitles for any audio playing on Windows.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.svg" />
+  <img alt="Live Subtitle Translator: live, translated subtitles for any app or browser tab on Windows" src="docs/assets/banner-dark.svg" width="100%" />
+</picture>
+
+<br />
+
+[![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows11&logoColor=white)](#-requirements)
+[![Release](https://img.shields.io/badge/release-v0.1.1-ff8a3d?style=flat-square)](https://github.com/berattmenekse/live-subtitle-translator/releases/latest)
+[![Rust](https://img.shields.io/badge/Rust-stable-b7410e?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db?style=flat-square&logo=tauri&logoColor=white)](https://tauri.app)
+[![License: MIT](https://img.shields.io/badge/license-MIT-3ecf8e?style=flat-square)](LICENSE)
+
+**[Download](#-download)** · **[Features](#-features)** · **[Quick start](#-quick-start)** · **[How it works](#-how-it-works)** · **[Build](#-building-from-source)**
+
+</div>
+
+<br />
 
 Watching a lecture or a course that only has English narration? Pick the
-window (a browser tab, a course app, a video player), choose your language,
+window, a browser tab, a course app or a video player, choose your language,
 and translated subtitles appear on top of everything while the audio plays.
 
-- **Per window / per tab sources.** Select whole applications or single
-  browser tabs. Audio is captured only from the window you are looking at,
-  switching follows you instantly.
-- **Local speech recognition.** Speech is recognized on your machine with
-  [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). No audio ever leaves
-  your computer.
-- **Free translation.** Recognized text is translated by a free online
-  service (Google Translate web endpoint or MyMemory). Providers are pluggable.
-- **Fully adjustable subtitles.** A horizontal bar or a vertical side panel,
-  position (drag anywhere), size, colors, background opacity, number of lines,
-  original text. Any installed font with a live preview, or your own font
-  files (TTF, OTF, WOFF, WOFF2).
-- **History.** Hold `Ctrl` (or `Shift`, or `Ctrl` + `Shift`) and click the
-  middle mouse button to scroll through earlier sentences while the subtitles
-  keep running.
-- **Save to file.** Optionally write every translated sentence, with its time
-  and the original text, to one text file per day.
-- **Light and dark theme, your own colors.** Follow Windows or pick a theme,
-  and change any of the 13 interface colors; every color is listed with the
-  places it is used. Colors are kept separately for the light and dark theme.
-- **12 interface languages.** English, 中文, हिन्दी, Español, Français,
-  العربية, বাংলা, Português, Русский, اردو, Bahasa Indonesia and Türkçe.
-- **Light on resources.** Native Rust core, one CPU thread for recognition,
-  bounded queues everywhere, components start only when needed and are
-  released when idle.
+<p align="center">
+  <img src="docs/assets/demo-horizontal.png" alt="A lecture video with a Turkish subtitle bar at the bottom and the English original under it" width="88%" />
+  <br />
+  <sub>Illustration of the subtitle bar over a lecture video, with the original sentence under the translation.</sub>
+</p>
 
-## Requirements
+## ✨ Features
 
-- Windows 10 version 2004 (build 19041) or newer, 64-bit.
-  The per-application audio capture API does not exist on older versions.
-- Microsoft Edge WebView2 Runtime (preinstalled on Windows 11; the installer
-  downloads it on Windows 10 if missing).
-- An internet connection for translation.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎯 One window, not the whole PC</h3>
+      Pick whole apps or single browser tabs. Only the window in front is
+      listened to, and the subtitles follow you when you switch.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🔒 Speech stays on your PC</h3>
+      Recognition runs locally with
+      <a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a>.
+      Audio is never uploaded; only the recognized text is translated.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>🌍 Free translation, 30+ languages</h3>
+      Google Translate web endpoint or MyMemory, no account or API key.
+      Unfinished sentences are translated while the speaker is still talking.
+    </td>
+    <td valign="top">
+      <h3>🎨 Subtitles your way</h3>
+      Horizontal bar or vertical side panel, drag anywhere, any installed font
+      with a live preview, or your own font files.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>⏪ Look back without pausing</h3>
+      <kbd>Ctrl</kbd> + middle click opens the last sentences (5 to 200) while
+      new ones keep coming. Optional daily text file with every translation.
+    </td>
+    <td valign="top">
+      <h3>🪶 Light on resources</h3>
+      Native Rust core, one CPU thread for recognition, bounded queues, and
+      components that start only when needed and are released when idle.
+    </td>
+  </tr>
+</table>
 
-## Usage
+## 📸 Screenshots
 
-1. Start the app. It lives in the system tray; click the tray icon to open
-   the settings.
-2. **Language:** download a speech model (about 55 MB for the recommended
-   one) and pick the language to translate into.
-3. **Audio sources:** in the *Open windows* list, add an app with
-   **Whole app**, or a single window / browser tab with **This tab**. The tab
-   rule matches the window title, you can shorten it (for example to `Udemy`)
-   so it keeps matching when the page changes.
-4. Turn on the switch at the top. Bring a selected window to the front and
-   subtitles appear as soon as someone speaks.
-5. **Subtitle appearance:** choose a horizontal bar or a vertical panel,
-   adjust the look, or press **Move subtitles** and drag the box to any place
-   on the screen. Click the font name to open the font picker; **Add font
-   file…** imports your own font. Imported fonts are only used by this app,
-   they are not installed into Windows.
-6. **History and saving:** set how many sentences the history keeps (5 to
-   200, default 20) and turn on **Save translations to a file** if you want a
-   written record.
+<table>
+  <tr>
+    <td width="33%"><img src="docs/assets/settings-overview-dark.png" alt="Overview page in the dark theme" /></td>
+    <td width="33%"><img src="docs/assets/settings-subtitles-light.png" alt="Subtitle appearance page with live preview in the light theme" /></td>
+    <td width="33%"><img src="docs/assets/settings-interface-dark.png" alt="Interface page with language, theme and color settings" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Overview</b> · status, language pair and a getting-started checklist</sub></td>
+    <td align="center"><sub><b>Subtitles</b> · live preview of every change</sub></td>
+    <td align="center"><sub><b>Interface</b> · 12 languages, light/dark theme, every color editable</sub></td>
+  </tr>
+</table>
 
-### History shortcut
+<p align="center">
+  <img src="docs/assets/demo-vertical.png" alt="A lecture video with a vertical subtitle panel on the right, newest sentence at the bottom" width="88%" />
+  <br />
+  <sub>The vertical panel: sentences move up as new ones arrive at the bottom.</sub>
+</p>
 
-While the subtitles are on screen, `Ctrl` + middle click opens the list of
-earlier sentences. Scroll it with the mouse wheel; new sentences keep arriving
-at the bottom. The same shortcut again, or the **Close** button, closes it.
+## 📥 Download
 
-- The key can be changed to `Shift` or `Ctrl` + `Shift` under
-  *History and saving*, in case it collides with another application.
-- The click is not passed on to the application under the mouse, and wheel
-  turns are held back until the key is released, so browsers do not zoom
-  (`Ctrl` + wheel) when the wheel moves while it is pressed.
-- The shortcut is only active while translation is enabled.
+Grab the latest version from **[Releases](https://github.com/berattmenekse/live-subtitle-translator/releases/latest)**.
 
-### How tab selection works
+| File | Choose it when |
+| :-- | :-- |
+| `LiveSubtitleTranslator_<version>_x64-setup.exe` | You want a normal installation with a Start menu entry. Installs WebView2 if it is missing. |
+| `LiveSubtitleTranslator_<version>_x64_portable.exe` | You want to run it without installing. Needs the WebView2 Runtime (built into Windows 11). |
 
-Windows mixes the sound of all tabs of a browser in the same process, so audio
-cannot be split per tab. Instead, the app listens to the browser only while a
-selected tab is the active tab of the foreground window. If you switch to an
-unselected tab in the same browser, the subtitles stop.
+> [!WARNING]
+> The files are not digitally signed yet. **SmartScreen** may show
+> *"Windows protected your PC"*: choose **More info → Run anyway**.
+> If **Smart App Control** is turned on, Windows blocks unsigned apps and this
+> one will not start.
 
-With **Keep listening in other apps** enabled, subtitles keep running while a
-different application (for example your note taking app) is in front.
+### 📋 Requirements
 
-## Privacy
+- Windows 10 version 2004 (build 19041) or newer, 64-bit. The per-application audio capture API does not exist on older versions.
+- Internet connection for translation and for the one-time speech model download (about 55 MB).
 
-- Audio is processed locally and never uploaded.
-- Recognized **text** is sent to the selected translation service.
-- Settings are stored in `%APPDATA%\io.github.livesubtitletranslator.app`,
-  speech models and imported fonts in
-  `%LOCALAPPDATA%\io.github.livesubtitletranslator.app\models` and `\fonts`.
-- Saved translations go to `Documents\Live Subtitle Translator` unless you
-  choose another folder. Nothing is saved unless you turn the option on.
+## 🚀 Quick start
 
-## Building from source
+1. **Open the app.** It lives in the system tray; click the tray icon to open the settings.
+2. **Translation** page: download a speech model and pick the language to translate into.
+3. **Sources** page: add an app with **Whole app**, or a single window or browser tab with **This tab**.
+4. Turn the switch on and bring that window to the front. Subtitles appear as soon as someone speaks.
 
-Prerequisites:
+> [!TIP]
+> A tab is matched by its window title. Shorten the saved title, for example to
+> `Udemy`, so it keeps matching when the page inside the tab changes.
 
-- [Rust](https://rustup.rs) (stable, MSVC toolchain)
-- Visual Studio 2022 Build Tools with the *Desktop development with C++*
-  workload
-- [Node.js](https://nodejs.org) (only to run the Tauri CLI through `npx`)
+## ⌨️ Shortcuts and controls
 
-```powershell
-cd src-tauri
-cargo run                 # debug build
-npx @tauri-apps/cli build # optimized build and NSIS installer
+| Action | How |
+| :-- | :-- |
+| Show earlier sentences | <kbd>Ctrl</kbd> + middle click while subtitles are on screen |
+| Scroll through them | Mouse wheel over the subtitles |
+| Close the history | The same shortcut again, or **Close** |
+| Move the subtitles | **Subtitles → Move subtitles**, then drag the box |
+| Turn translation on or off | The switch in the app, or the tray menu |
+
+The history key can be changed to <kbd>Shift</kbd> or <kbd>Ctrl</kbd> + <kbd>Shift</kbd>
+under **History**, in case it collides with another application. Wheel turns
+while the key is held are not passed on, so browsers do not zoom.
+
+<details>
+<summary><b>Why does a browser tab stop when I switch to another tab?</b></summary>
+
+<br />
+
+Windows plays the sound of every tab of a browser from the same process, so
+audio cannot be split per tab. The app listens to the browser only while a
+selected tab is the active tab of the window in front. With **Keep listening
+in other apps** turned on, subtitles keep running while a *different*
+application, such as your notes, is in front.
+
+</details>
+
+## 🔒 Privacy
+
+| Stays on your PC | Leaves your PC |
+| :-- | :-- |
+| 🎧 Audio and speech recognition | 📝 Recognized **text**, sent to the translation service you choose |
+| ⚙️ Settings, speech models, imported fonts | ⬇️ The speech model download from the sherpa-onnx releases |
+| 💾 Saved translations (only if you turn saving on) | |
+
+> [!NOTE]
+> No accounts, no API keys, no analytics. Settings are stored in
+> `%APPDATA%\io.github.livesubtitletranslator.app`, models and fonts in
+> `%LOCALAPPDATA%\io.github.livesubtitletranslator.app`, saved translations in
+> `Documents\Live Subtitle Translator` unless you choose another folder.
+
+## 🧠 How it works
+
+Each stage runs on its own thread, connected by bounded queues. Nothing runs
+until translation is switched on, and the speech model is released after a
+while without audio.
+
+```mermaid
+flowchart LR
+    F["🪟 Focus watcher<br/>foreground window events"] --> E{{"⚙️ Engine"}}
+    E --> C["🎧 Audio capture<br/>WASAPI process loopback"]
+    C --> A["🗣️ Speech recognition<br/>sherpa-onnx, local"]
+    A --> E
+    E --> T["🌍 Translator<br/>Google / MyMemory"]
+    T --> E
+    E --> O["💬 Subtitle overlay"]
+    E --> S["💾 Daily text file<br/>optional"]
 ```
 
-The first build downloads the prebuilt sherpa-onnx libraries (about 60 MB).
+<details>
+<summary><b>Project structure</b></summary>
 
-Tests:
+<br />
 
-```powershell
-cargo test                # unit tests
-cargo test -- --ignored   # network / model tests (downloads data)
-```
-
-> **Smart App Control:** if Windows Smart App Control is enabled, it blocks
-> unsigned executables, including the ones built locally and unsigned release
-> builds of this app. Turn it off, or use a signed build.
-
-## Architecture
-
-```
-focus watcher ──► engine ──► capture (WASAPI process loopback, 16 kHz mono)
-                    ▲              │
-                    │              ▼
-                    ├──── speech recognizer (sherpa-onnx, local)
-                    ├──── translator (online provider)
-                    ▼
-                 overlay window (subtitles)
-```
-
-| File | Responsibility |
-| --- | --- |
+| Path | Responsibility |
+| :-- | :-- |
 | `src-tauri/src/engine.rs` | Owns runtime state, starts and stops components |
-| `src-tauri/src/focus.rs` | Foreground window tracking (event hooks, no polling) |
+| `src-tauri/src/focus.rs` | Foreground window tracking and the history shortcut |
 | `src-tauri/src/capture.rs` | Captures the audio of one process tree |
 | `src-tauri/src/asr.rs` | Streaming speech recognition |
 | `src-tauri/src/translate.rs` | Translation providers and request worker |
 | `src-tauri/src/models.rs` | Speech model catalog and download |
-| `src-tauri/src/overlay.rs` | Subtitle window placement and edit mode |
-| `src-tauri/src/settings.rs` | Persistent settings |
+| `src-tauri/src/overlay.rs` | Subtitle window placement, history and edit mode |
 | `src-tauri/src/fonts.rs` | Installed font list (DirectWrite) and imported fonts |
 | `src-tauri/src/transcript.rs` | Writes translations to daily text files |
-| `ui/` | Settings and overlay pages (plain HTML/CSS/JS, no build step) |
+| `src-tauri/src/settings.rs` | Persistent settings |
+| `ui/` | Settings and overlay pages, plain HTML/CSS/JS without a build step |
 | `ui/locales/` | One file per interface language |
-| `ui/theme.js` | Interface colors and their light/dark defaults |
+| `ui/theme.js` | Interface colors and their light and dark defaults |
 
-### Adding a translation provider
+</details>
+
+<details>
+<summary><b>Adding a translation provider</b></summary>
+
+<br />
 
 Implement `TranslationProvider` in `translate.rs`, add a variant to
 `ProviderKind` in `settings.rs`, map it in `provider_for`, and add an
 `<option>` to the provider list in `ui/index.html`.
 
-## License
+</details>
 
-MIT. Speech models are downloaded from the
+## 🛠️ Building from source
+
+<details>
+<summary><b>Prerequisites and commands</b></summary>
+
+<br />
+
+- [Rust](https://rustup.rs) (stable, MSVC toolchain)
+- Visual Studio 2022 Build Tools with the *Desktop development with C++* workload
+- [Node.js](https://nodejs.org), only to run the Tauri CLI through `npx`
+
+```powershell
+cd src-tauri
+cargo run                   # debug build
+npx @tauri-apps/cli build   # optimized build and NSIS installer
+```
+
+The first build downloads the prebuilt sherpa-onnx libraries (about 60 MB).
+
+```powershell
+cargo test                  # unit tests
+cargo test -- --ignored     # network and model tests, downloads data
+```
+
+> [!IMPORTANT]
+> Windows **Smart App Control** blocks unsigned executables, including the ones
+> you build yourself. Turn it off to run local builds.
+
+</details>
+
+## 🌐 Interface languages
+
+English · 中文 · हिन्दी · Español · Français · العربية · বাংলা · Português · Русский · اردو · Bahasa Indonesia · Türkçe
+
+Translations live in [`ui/locales/`](ui/locales). To add a language, copy
+`en.js`, translate it and follow the steps at the top of
+[`ui/i18n.js`](ui/i18n.js).
+
+## 📄 License
+
+[MIT](LICENSE). Speech models are downloaded from the
 [sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)
 and are covered by their own licenses.

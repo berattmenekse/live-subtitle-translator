@@ -234,7 +234,8 @@ h3 {
   border-radius: 18px;
   background: var(--card);
 }
-/* Decoration: two caption bars, echoing the logo, resting in the corner. */
+/* Decoration: two caption bars, echoing the logo, resting in the lower
+   corner next to the button, away from the (possibly long) status text. */
 .hero::before,
 .hero::after {
   content: "";
@@ -245,10 +246,10 @@ h3 {
   background: var(--accent);
   opacity: .14;
 }
-.hero::before { top: 30px; width: 170px; }
+.hero::before { bottom: 50px; width: 170px; }
 /* Content stays above the decoration, even when the status text is long. */
 .hero > * { position: relative; z-index: 1; }
-.hero::after { top: 52px; width: 110px; inset-inline-end: 30px; opacity: .09; }
+.hero::after { bottom: 28px; width: 110px; inset-inline-end: 30px; opacity: .09; }
 
 .eyebrow {
   font-size: 11px;
