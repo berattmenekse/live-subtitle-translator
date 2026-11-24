@@ -248,7 +248,11 @@ pub fn run() {
                 .unwrap_or_else(|_| local_data.clone())
                 .join("Live Subtitle Translator");
             let first_run = !Settings::file_path(&config_dir).exists();
-            let settings = Settings::load(&config_dir);
+            let mut settings = Settings::load(&config_dir);
+            // Translation always starts switched off. Every other setting is
+            // restored, but the app must never begin listening to audio on
+            // its own just because it was on when the app was last closed.
+            settings.enabled = false;
 
             let (engine_tx, engine_rx) = mpsc::channel();
             let status = Arc::new(Mutex::new(Status::default()));
