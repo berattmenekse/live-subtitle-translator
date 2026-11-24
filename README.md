@@ -9,7 +9,9 @@
 <br />
 
 [![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows11&logoColor=white)](#-requirements)
-[![Release](https://img.shields.io/badge/release-v0.2.0-ff8a3d?style=flat-square)](https://github.com/berattmenekse/live-subtitle-translator/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/berattmenekse/live-subtitle-translator?style=flat-square&color=ff8a3d&label=release)](https://github.com/berattmenekse/live-subtitle-translator/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/berattmenekse/live-subtitle-translator/total?style=flat-square&color=ffc861)](https://github.com/berattmenekse/live-subtitle-translator/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/berattmenekse/live-subtitle-translator/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/berattmenekse/live-subtitle-translator/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/Rust-stable-b7410e?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db?style=flat-square&logo=tauri&logoColor=white)](https://tauri.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3ecf8e?style=flat-square)](LICENSE)
@@ -159,6 +161,15 @@ application, such as your notes, is in front.
 | ⚙️ Settings, speech models, imported fonts | ⬇️ The speech model download from the sherpa-onnx releases |
 | 💾 Saved translations (only if you turn saving on) | |
 
+> [!IMPORTANT]
+> **About the default translation service.** "Google Translate" uses the free
+> endpoint that Google's own web widgets call. It is not an official, documented
+> API: it needs no key and is fast, but Google may limit or change it at any
+> time, and heavy use can be temporarily blocked. **MyMemory** is an official
+> free API, but its daily limit (a few thousand characters without an account)
+> runs out after a few minutes of a lecture. Choose the service under
+> **Translation → Translation service**.
+
 > [!NOTE]
 > No accounts, no API keys, no analytics. Settings are stored in
 > `%APPDATA%\io.github.livesubtitletranslator.app`, models and fonts in
@@ -255,8 +266,32 @@ Translations live in [`ui/locales/`](ui/locales). To add a language, copy
 `en.js`, translate it and follow the steps at the top of
 [`ui/i18n.js`](ui/i18n.js).
 
+## 🧩 Speech models and their licenses
+
+Models are not part of the app. They are downloaded on request from the
+[sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)
+and are covered by their own licenses:
+
+| Language | Model | Source | License |
+| :-- | :-- | :-- | :-- |
+| English | Kroko | [Banafo/Kroko-ASR](https://huggingface.co/Banafo/Kroko-ASR) | CC-BY-SA (community models) |
+| English | Zipformer 20M, Zipformer | [k2-fsa / icefall](https://github.com/k2-fsa/icefall) | Apache-2.0 |
+| Chinese | Zipformer | [icefall multi-zh-hans](https://huggingface.co/yuekai/icefall-asr-multi-zh-hans-zipformer-large) | Not stated by the author |
+| Spanish, French | Kroko | [Banafo/Kroko-ASR](https://huggingface.co/Banafo/Kroko-ASR) | CC-BY-SA (community models) |
+| Russian | Vosk small streaming | [alphacep](https://huggingface.co/alphacep/vosk-model-small-streaming-ru) | Apache-2.0 |
+| Bengali | Vosk small streaming | [alphacep](https://huggingface.co/alphacep/vosk-model-small-streaming-bn) | Apache-2.0 |
+
+Speech recognition is powered by [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)
+(Apache-2.0) and [ONNX Runtime](https://onnxruntime.ai) (MIT).
+
+## 🤝 Contributing
+
+Bug reports, translations and pull requests are welcome. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for how to build and test, and
+[SECURITY.md](SECURITY.md) for reporting security issues privately.
+
 ## 📄 License
 
-[MIT](LICENSE). Speech models are downloaded from the
-[sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)
-and are covered by their own licenses.
+[MIT](LICENSE). The app includes third-party software under its own licenses,
+listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), which the installer
+also places next to the app.

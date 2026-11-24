@@ -1,0 +1,52 @@
+# Builds the installer and the portable executable when a version tag such as
+# v1.2.3 is pushed, and attaches them to a *draft* release. Nothing is
+# published automatically: review the draft and its notes, then publish it.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Build installer
+        working-directory: src-tauri
+        run: npx --yes @tauri-apps/cli@2 build
+
+      - name: Collect files
+        id: files
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item "src-tauri/target/release/bundle/nsis/*_x64-setup.exe" "dist/LiveSubtitleTranslator_${version}_x64-setup.exe"
+          Copy-Item "src-tauri/target/release/live-subtitle-translator.exe" "dist/LiveSubtitleTranslator_${version}_x64_portable.exe"
+          Get-ChildItem dist/*.exe | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash, $_.Name
+          } | Set-Content dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          name: Live Subtitle Translator ${{ github.ref_name }}
+          files: |
+            dist/*.exe
+            dist/SHA256SUMS.txt

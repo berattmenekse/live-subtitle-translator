@@ -1,0 +1,58 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Security problems should be
+        reported privately, see SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 24H2"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Audio capture / sources
+        - Speech recognition
+        - Translation
+        - Subtitle overlay
+        - History or saving
+        - Settings window
+        - Installer
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Select ... as a source
+        2. Turn translation on
+        3. ...
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or other details
+      description: Speech model, spoken and target language, the source app, error messages.
