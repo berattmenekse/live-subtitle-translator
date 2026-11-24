@@ -9,7 +9,7 @@
 <br />
 
 [![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows11&logoColor=white)](#-requirements)
-[![Release](https://img.shields.io/badge/release-v0.1.1-ff8a3d?style=flat-square)](https://github.com/berattmenekse/live-subtitle-translator/releases/latest)
+[![Release](https://img.shields.io/badge/release-v0.2.0-ff8a3d?style=flat-square)](https://github.com/berattmenekse/live-subtitle-translator/releases/latest)
 [![Rust](https://img.shields.io/badge/Rust-stable-b7410e?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db?style=flat-square&logo=tauri&logoColor=white)](https://tauri.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3ecf8e?style=flat-square)](LICENSE)
