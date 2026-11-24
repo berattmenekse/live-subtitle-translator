@@ -14,8 +14,20 @@ and translated subtitles appear on top of everything while the audio plays.
   your computer.
 - **Free translation.** Recognized text is translated by a free online
   service (Google Translate web endpoint or MyMemory). Providers are pluggable.
-- **Fully adjustable subtitles.** Position (drag anywhere), width, font,
-  size, colors, background opacity, number of lines, original text.
+- **Fully adjustable subtitles.** A horizontal bar or a vertical side panel,
+  position (drag anywhere), size, colors, background opacity, number of lines,
+  original text. Any installed font with a live preview, or your own font
+  files (TTF, OTF, WOFF, WOFF2).
+- **History.** Hold `Ctrl` (or `Shift`, or `Ctrl` + `Shift`) and click the
+  middle mouse button to scroll through earlier sentences while the subtitles
+  keep running.
+- **Save to file.** Optionally write every translated sentence, with its time
+  and the original text, to one text file per day.
+- **Light and dark theme, your own colors.** Follow Windows or pick a theme,
+  and change any of the 13 interface colors; every color is listed with the
+  places it is used. Colors are kept separately for the light and dark theme.
+- **12 interface languages.** English, 中文, हिन्दी, Español, Français,
+  العربية, বাংলা, Português, Русский, اردو, Bahasa Indonesia and Türkçe.
 - **Light on resources.** Native Rust core, one CPU thread for recognition,
   bounded queues everywhere, components start only when needed and are
   released when idle.
@@ -40,8 +52,27 @@ and translated subtitles appear on top of everything while the audio plays.
    so it keeps matching when the page changes.
 4. Turn on the switch at the top. Bring a selected window to the front and
    subtitles appear as soon as someone speaks.
-5. **Subtitle appearance:** adjust the look, or press **Move subtitles** and
-   drag the box to any place on the screen.
+5. **Subtitle appearance:** choose a horizontal bar or a vertical panel,
+   adjust the look, or press **Move subtitles** and drag the box to any place
+   on the screen. Click the font name to open the font picker; **Add font
+   file…** imports your own font. Imported fonts are only used by this app,
+   they are not installed into Windows.
+6. **History and saving:** set how many sentences the history keeps (5 to
+   200, default 20) and turn on **Save translations to a file** if you want a
+   written record.
+
+### History shortcut
+
+While the subtitles are on screen, `Ctrl` + middle click opens the list of
+earlier sentences. Scroll it with the mouse wheel; new sentences keep arriving
+at the bottom. The same shortcut again, or the **Close** button, closes it.
+
+- The key can be changed to `Shift` or `Ctrl` + `Shift` under
+  *History and saving*, in case it collides with another application.
+- The click is not passed on to the application under the mouse, and wheel
+  turns are held back until the key is released, so browsers do not zoom
+  (`Ctrl` + wheel) when the wheel moves while it is pressed.
+- The shortcut is only active while translation is enabled.
 
 ### How tab selection works
 
@@ -58,7 +89,10 @@ different application (for example your note taking app) is in front.
 - Audio is processed locally and never uploaded.
 - Recognized **text** is sent to the selected translation service.
 - Settings are stored in `%APPDATA%\io.github.livesubtitletranslator.app`,
-  speech models in `%LOCALAPPDATA%\io.github.livesubtitletranslator.app\models`.
+  speech models and imported fonts in
+  `%LOCALAPPDATA%\io.github.livesubtitletranslator.app\models` and `\fonts`.
+- Saved translations go to `Documents\Live Subtitle Translator` unless you
+  choose another folder. Nothing is saved unless you turn the option on.
 
 ## Building from source
 
@@ -110,7 +144,11 @@ focus watcher ──► engine ──► capture (WASAPI process loopback, 16 kH
 | `src-tauri/src/models.rs` | Speech model catalog and download |
 | `src-tauri/src/overlay.rs` | Subtitle window placement and edit mode |
 | `src-tauri/src/settings.rs` | Persistent settings |
+| `src-tauri/src/fonts.rs` | Installed font list (DirectWrite) and imported fonts |
+| `src-tauri/src/transcript.rs` | Writes translations to daily text files |
 | `ui/` | Settings and overlay pages (plain HTML/CSS/JS, no build step) |
+| `ui/locales/` | One file per interface language |
+| `ui/theme.js` | Interface colors and their light/dark defaults |
 
 ### Adding a translation provider
 

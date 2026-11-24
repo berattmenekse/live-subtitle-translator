@@ -1,16 +1,21 @@
 use std::cell::RefCell;
+use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::mpsc::{self, Sender};
 use std::thread::{self, JoinHandle};
 
 use serde::Serialize;
-use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, WPARAM};
+use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::{
     GetCurrentThreadId, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
     QueryFullProcessImageNameW,
 };
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_CONTROL, VK_SHIFT};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CHILDID_SELF, DispatchMessageW, EVENT_OBJECT_NAMECHANGE, EVENT_SYSTEM_FOREGROUND,
+    CHILDID_SELF, CallNextHookEx, DispatchMessageW, HC_ACTION, SetWindowsHookExW,
+    UnhookWindowsHookEx, WH_MOUSE_LL, WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MOUSEHWHEEL, WM_MOUSEWHEEL,
+    EVENT_OBJECT_NAMECHANGE, EVENT_SYSTEM_FOREGROUND,
     EnumChildWindows, EnumWindows, GW_OWNER, GWL_EXSTYLE, GetForegroundWindow, GetMessageW,
     GetWindow, GetWindowLongW, GetWindowTextLengthW, GetWindowTextW, GetWindowThreadProcessId,
     IsWindowVisible, MSG, OBJID_WINDOW, PostThreadMessageW, WINEVENT_OUTOFCONTEXT,
@@ -19,6 +24,15 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::BOOL;
 
 use crate::engine::EngineMsg;
+use crate::settings::HistoryModifier;
+
+/// Modifier of the history shortcut. Read by the mouse hook on every middle
+/// click, written by the engine when the settings change.
+static HISTORY_MODIFIER: AtomicU8 = AtomicU8::new(HistoryModifier::Ctrl as u8);
+
+pub fn set_history_modifier(modifier: HistoryModifier) {
+    HISTORY_MODIFIER.store(modifier as u8, Ordering::Relaxed);
+}
 
 /// A top level window as shown in the source picker.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -28,12 +42,17 @@ pub struct WindowInfo {
     pub title: String,
 }
 
-/// Watches which window is in the foreground.
+/// Watches which window is in the foreground, and the modifier + middle click
+/// shortcut that opens the subtitle history.
 ///
 /// Event driven through `SetWinEventHook`, so it costs nothing while the user
 /// does not switch windows; there is no polling timer. Title changes of the
 /// foreground window are tracked too, because switching browser tabs only
 /// changes the title, not the window.
+///
+/// The shortcut needs a low level mouse hook because the subtitles never take
+/// focus. The hook only checks one message type and returns immediately, and
+/// it exists only while translation is enabled.
 pub struct FocusWatcher {
     thread_id: u32,
     thread: Option<JoinHandle<()>>,
@@ -41,6 +60,18 @@ pub struct FocusWatcher {
 
 thread_local! {
     static HOOK_STATE: RefCell<Option<HookState>> = const { RefCell::new(None) };
+    static SHORTCUT: RefCell<Option<Shortcut>> = const { RefCell::new(None) };
+}
+
+struct Shortcut {
+    events: Sender<EngineMsg>,
+    /// The button release that belongs to a consumed press is consumed too,
+    /// so the application below never sees half of a click.
+    swallow_release: bool,
+    /// After the shortcut, wheel turns are consumed until the modifier key is
+    /// released. Pressing the wheel button usually turns the wheel a notch,
+    /// and Ctrl + wheel would zoom the browser below.
+    swallow_wheel: bool,
 }
 
 struct HookState {
@@ -87,6 +118,15 @@ fn run(events: Sender<EngineMsg>, id_tx: Sender<u32>) {
             0,
             WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS,
         );
+        SHORTCUT.with(|s| {
+            *s.borrow_mut() = Some(Shortcut {
+                events: events.clone(),
+                swallow_release: false,
+                swallow_wheel: false,
+            })
+        });
+        let module = GetModuleHandleW(None).ok().map(Into::into);
+        let mouse_hook = SetWindowsHookExW(WH_MOUSE_LL, Some(on_mouse), module, 0).ok();
         HOOK_STATE.with(|s| {
             *s.borrow_mut() = Some(HookState {
                 events,
@@ -115,6 +155,57 @@ fn run(events: Sender<EngineMsg>, id_tx: Sender<u32>) {
             }
         });
         let _ = UnhookWinEvent(foreground_hook);
+        if let Some(hook) = mouse_hook {
+            let _ = UnhookWindowsHookEx(hook);
+        }
+        SHORTCUT.with(|s| s.borrow_mut().take());
+    }
+}
+
+/// Modifier + middle click toggles the history view. The click is consumed so
+/// the browser does not also start auto scrolling or open a link in a new tab.
+unsafe extern "system" fn on_mouse(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    if code == HC_ACTION as i32 {
+        let message = wparam.0 as u32;
+        let consumed = SHORTCUT.with(|cell| {
+            let mut borrow = cell.borrow_mut();
+            let Some(shortcut) = borrow.as_mut() else {
+                return false;
+            };
+            match message {
+                WM_MBUTTONDOWN if modifier_pressed() => {
+                    let _ = shortcut.events.send(EngineMsg::ToggleHistory);
+                    shortcut.swallow_release = true;
+                    shortcut.swallow_wheel = true;
+                    true
+                }
+                WM_MBUTTONUP if shortcut.swallow_release => {
+                    shortcut.swallow_release = false;
+                    true
+                }
+                WM_MOUSEWHEEL | WM_MOUSEHWHEEL if shortcut.swallow_wheel => {
+                    shortcut.swallow_wheel = modifier_pressed();
+                    shortcut.swallow_wheel
+                }
+                _ => false,
+            }
+        });
+        if consumed {
+            return LRESULT(1);
+        }
+    }
+    unsafe { CallNextHookEx(None, code, wparam, lparam) }
+}
+
+/// True while exactly the configured modifier keys are held down.
+fn modifier_pressed() -> bool {
+    // The high bit is set while the key is held down.
+    let down = |key: u16| unsafe { GetAsyncKeyState(key as i32) as u16 & 0x8000 != 0 };
+    let (ctrl, shift) = (down(VK_CONTROL.0), down(VK_SHIFT.0));
+    match HISTORY_MODIFIER.load(Ordering::Relaxed) {
+        m if m == HistoryModifier::Shift as u8 => shift && !ctrl,
+        m if m == HistoryModifier::CtrlShift as u8 => ctrl && shift,
+        _ => ctrl && !shift,
     }
 }
 

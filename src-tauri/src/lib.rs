@@ -22,9 +22,11 @@ mod capture;
 mod commands;
 mod engine;
 mod focus;
+mod fonts;
 mod models;
 mod overlay;
 mod settings;
+mod transcript;
 mod translate;
 
 use std::path::PathBuf;
@@ -47,6 +49,8 @@ pub struct AppState {
     engine_thread: Mutex<Option<JoinHandle<()>>>,
     config_dir: PathBuf,
     models_root: PathBuf,
+    fonts_dir: PathBuf,
+    default_transcript_dir: PathBuf,
     download_cancel: Mutex<Option<Arc<AtomicBool>>>,
     tray: Mutex<Option<TrayItems>>,
 }
@@ -62,6 +66,16 @@ struct TrayItems {
 pub(crate) fn tray_labels(lang: &str) -> [&'static str; 3] {
     match lang {
         "tr" => ["Ayarları aç", "Çeviri açık", "Çıkış"],
+        "zh" => ["打开设置", "已启用翻译", "退出"],
+        "hi" => ["सेटिंग्स खोलें", "अनुवाद चालू", "बाहर निकलें"],
+        "es" => ["Abrir ajustes", "Traducción activada", "Salir"],
+        "fr" => ["Ouvrir les paramètres", "Traduction activée", "Quitter"],
+        "ar" => ["فتح الإعدادات", "الترجمة مفعّلة", "خروج"],
+        "bn" => ["সেটিংস খুলুন", "অনুবাদ চালু", "প্রস্থান"],
+        "pt" => ["Abrir configurações", "Tradução ativada", "Sair"],
+        "ru" => ["Открыть настройки", "Перевод включён", "Выход"],
+        "ur" => ["ترتیبات کھولیں", "ترجمہ فعال", "باہر نکلیں"],
+        "id" => ["Buka pengaturan", "Terjemahan aktif", "Keluar"],
         _ => ["Open settings", "Translation enabled", "Quit"],
     }
 }
@@ -87,7 +101,7 @@ pub(crate) fn update_settings(
         guard.clone()
     };
     updated.save(&state.config_dir).map_err(|e| e.to_string())?;
-    let _ = state.engine_tx.send(EngineMsg::SettingsChanged(updated.clone()));
+    let _ = state.engine_tx.send(EngineMsg::SettingsChanged(Box::new(updated.clone())));
     if let Ok(tray) = state.tray.lock()
         && let Some(items) = tray.as_ref()
     {
@@ -97,8 +111,20 @@ pub(crate) fn update_settings(
         let _ = items.toggle.set_checked(updated.enabled);
         let _ = items.quit.set_text(quit);
     }
+    if let Some(window) = app.get_webview_window("settings") {
+        let _ = window.set_theme(window_theme(&updated));
+    }
     let _ = app.emit_to("settings", "settings-changed", &updated);
     Ok(updated)
+}
+
+/// Title bar theme of the settings window. `None` follows Windows.
+fn window_theme(settings: &Settings) -> Option<tauri::Theme> {
+    match settings.appearance.theme {
+        settings::ThemeMode::System => None,
+        settings::ThemeMode::Light => Some(tauri::Theme::Light),
+        settings::ThemeMode::Dark => Some(tauri::Theme::Dark),
+    }
 }
 
 /// The settings window is created on demand and destroyed when closed, so its
@@ -111,8 +137,10 @@ fn open_settings(app: &AppHandle) {
         return;
     }
     let (width, height) = settings_window_size(app);
+    let theme = window_theme(&app.state::<AppState>().settings());
     let _ = WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("index.html".into()))
         .title("Live Subtitle Translator")
+        .theme(theme)
         .inner_size(width, height)
         .resizable(false)
         .maximizable(false)
@@ -186,6 +214,7 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             open_settings(app);
         }))
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             commands::get_settings,
             commands::save_settings,
@@ -197,11 +226,27 @@ pub fn run() {
             commands::delete_model,
             commands::set_overlay_edit,
             commands::overlay_style,
+            commands::close_history,
+            commands::list_system_fonts,
+            commands::list_custom_fonts,
+            commands::add_custom_font,
+            commands::remove_custom_font,
+            commands::custom_font_data,
+            commands::transcript_folder,
+            commands::pick_transcript_folder,
+            commands::open_transcript_folder,
         ])
         .setup(|app| {
             let handle = app.handle().clone();
             let config_dir = app.path().app_config_dir()?;
-            let models_root = app.path().app_local_data_dir()?.join("models");
+            let local_data = app.path().app_local_data_dir()?;
+            let models_root = local_data.join("models");
+            let fonts_dir = local_data.join("fonts");
+            let default_transcript_dir = app
+                .path()
+                .document_dir()
+                .unwrap_or_else(|_| local_data.clone())
+                .join("Live Subtitle Translator");
             let first_run = !Settings::file_path(&config_dir).exists();
             let settings = Settings::load(&config_dir);
 
@@ -212,6 +257,7 @@ pub fn run() {
                 engine_tx.clone(),
                 Arc::clone(&status),
                 models_root.clone(),
+                default_transcript_dir.clone(),
                 settings.clone(),
             );
             let engine_thread = thread::Builder::new()
@@ -225,6 +271,8 @@ pub fn run() {
                 engine_thread: Mutex::new(Some(engine_thread)),
                 config_dir,
                 models_root,
+                fonts_dir,
+                default_transcript_dir,
                 download_cancel: Mutex::new(None),
                 tray: Mutex::new(None),
             });

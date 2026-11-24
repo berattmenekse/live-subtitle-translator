@@ -7,162 +7,353 @@
   <link rel="stylesheet" href="settings.css" />
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand">
-      <div class="logo" aria-hidden="true"></div>
-      <div>
-        <h1>Live Subtitle Translator</h1>
-        <p id="status-text" class="status-text"></p>
-      </div>
-    </div>
-    <label class="switch big" title="">
-      <input type="checkbox" id="enabled" />
-      <span class="slider"></span>
-    </label>
-  </header>
-
-  <p id="status-message" class="banner" hidden></p>
-
-  <main>
-    <section class="card">
-      <h2 data-i18n="general.title"></h2>
-      <label class="field">
-        <span data-i18n="general.language"></span>
-        <select id="ui-language"></select>
-      </label>
-    </section>
-
-    <section class="card">
-      <div class="card-title">
-        <h2 data-i18n="sources.title"></h2>
-        <button id="refresh-windows" class="ghost" data-i18n="sources.refresh"></button>
-      </div>
-      <p class="hint" data-i18n="sources.hint"></p>
-
-      <h3 data-i18n="sources.selected"></h3>
-      <ul id="rules" class="list"></ul>
-      <p id="rules-empty" class="empty" data-i18n="sources.none"></p>
-
-      <h3 data-i18n="sources.open"></h3>
-      <ul id="windows" class="list"></ul>
-
-      <label class="row">
-        <span>
-          <strong data-i18n="sources.keep"></strong>
-          <small data-i18n="sources.keepHint"></small>
-        </span>
-        <span class="switch"><input type="checkbox" id="keep-last" /><span class="slider"></span></span>
-      </label>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="lang.title"></h2>
-
-      <label class="field">
-        <span data-i18n="lang.model"></span>
-        <select id="model"></select>
-      </label>
-      <div class="model-actions">
-        <button id="model-download" class="primary" data-i18n="lang.download"></button>
-        <button id="model-cancel" class="ghost" data-i18n="lang.cancel" hidden></button>
-        <button id="model-delete" class="ghost danger" data-i18n="lang.delete" hidden></button>
-        <span id="model-state" class="muted"></span>
-      </div>
-      <div id="progress" class="progress" hidden><div id="progress-bar"></div></div>
-
-      <label class="field">
-        <span data-i18n="lang.target"></span>
-        <select id="target-lang"></select>
-      </label>
-
-      <label class="field">
-        <span data-i18n="lang.provider"></span>
-        <select id="provider">
-          <option value="google">Google Translate</option>
-          <option value="my_memory">MyMemory</option>
-        </select>
-      </label>
-
-      <label class="row">
-        <span>
-          <strong data-i18n="lang.live"></strong>
-          <small data-i18n="lang.liveHint"></small>
-        </span>
-        <span class="switch"><input type="checkbox" id="live-partial" /><span class="slider"></span></span>
-      </label>
-    </section>
-
-    <section class="card">
-      <div class="card-title">
-        <h2 data-i18n="look.title"></h2>
-        <button id="move-overlay" class="ghost" data-i18n="look.move"></button>
+  <div class="shell">
+    <!-- Left rail: brand, page navigation and the on/off switch. -->
+    <aside class="rail">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="2" y="5" width="28" height="22" rx="6" class="mark-frame" />
+          <rect x="7" y="15" width="12" height="3" rx="1.5" class="mark-bar" />
+          <rect x="21" y="15" width="4" height="3" rx="1.5" class="mark-bar alt" />
+          <rect x="7" y="20" width="7" height="3" rx="1.5" class="mark-bar alt" />
+          <rect x="16" y="20" width="9" height="3" rx="1.5" class="mark-bar" />
+        </svg>
+        <div class="brand-name">Live Subtitle<br /><span>Translator</span></div>
       </div>
 
-      <div class="field">
-        <span data-i18n="look.position"></span>
-        <div class="segmented" id="anchor">
-          <button data-value="bottom" data-i18n="look.bottom"></button>
-          <button data-value="top" data-i18n="look.top"></button>
-          <button data-value="custom" data-i18n="look.custom"></button>
+      <nav class="nav" id="nav">
+        <span class="nav-marker" aria-hidden="true"></span>
+        <button data-page="home">
+          <svg viewBox="0 0 20 20"><path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-5V17H4a1 1 0 0 1-1-1z" /></svg>
+          <span data-i18n="nav.home"></span>
+        </button>
+        <button data-page="sources">
+          <svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="10" rx="2" /><path d="M7 17h6" /></svg>
+          <span data-i18n="nav.sources"></span>
+        </button>
+        <button data-page="translation">
+          <svg viewBox="0 0 20 20"><path d="M3 5h8M7 3v2m2.5 0C8.8 8.5 6.5 11 3.5 12.5M5 8c1 1.8 2.6 3.2 4.5 4" /><path d="m10 17 3.5-8 3.5 8m-6-2.5h5" /></svg>
+          <span data-i18n="nav.translation"></span>
+        </button>
+        <button data-page="subtitles">
+          <svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2.5" /><path d="M5.5 12h5m2 0h2m-9-2.5h2m2 0h5" /></svg>
+          <span data-i18n="nav.subtitles"></span>
+        </button>
+        <button data-page="history">
+          <svg viewBox="0 0 20 20"><path d="M4 10a6 6 0 1 0 1.8-4.3M4 3.5v2.7h2.7" /><path d="M10 7v3.2l2.2 1.4" /></svg>
+          <span data-i18n="nav.history"></span>
+        </button>
+        <button data-page="interface">
+          <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5" /><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13z" class="fill" /></svg>
+          <span data-i18n="nav.interface"></span>
+        </button>
+      </nav>
+
+      <label class="power" id="power">
+        <span class="power-dot" id="rail-dot" aria-hidden="true"></span>
+        <span class="power-text" id="power-text"></span>
+        <span class="switch"><input type="checkbox" id="enabled" /><span class="slider"></span></span>
+      </label>
+    </aside>
+
+    <main class="content">
+      <p id="status-message" class="banner" hidden></p>
+
+      <!-- Overview -->
+      <section class="page" data-page="home">
+        <div class="hero" id="hero">
+          <span class="eyebrow" data-i18n="home.status"></span>
+          <p id="status-text" class="hero-status"></p>
+          <div class="route" id="home-route"></div>
+          <button id="home-toggle" class="primary big"></button>
         </div>
-      </div>
+        <div class="tiles">
+          <button class="tile" data-goto="sources">
+            <span class="tile-label" data-i18n="home.statSources"></span>
+            <span class="tile-value" id="home-sources"></span>
+          </button>
+          <button class="tile" data-goto="translation">
+            <span class="tile-label" data-i18n="home.statModel"></span>
+            <span class="tile-value" id="home-model"></span>
+          </button>
+          <button class="tile" data-goto="history">
+            <span class="tile-label" data-i18n="home.statHistory"></span>
+            <span class="tile-value" id="home-shortcut"></span>
+          </button>
+        </div>
 
-      <label class="field range">
-        <span><span data-i18n="look.width"></span> <output id="width-out"></output></span>
-        <input type="range" id="width" min="20" max="100" step="5" />
-      </label>
-      <label class="field range">
-        <span><span data-i18n="look.size"></span> <output id="font-size-out"></output></span>
-        <input type="range" id="font-size" min="12" max="72" step="1" />
-      </label>
-      <label class="field">
-        <span data-i18n="look.font"></span>
-        <select id="font-family">
-          <option>Segoe UI</option>
-          <option>Arial</option>
-          <option>Calibri</option>
-          <option>Verdana</option>
-          <option>Tahoma</option>
-          <option>Consolas</option>
-        </select>
-      </label>
-      <div class="grid-2">
-        <label class="field color">
-          <span data-i18n="look.text"></span>
-          <input type="color" id="text-color" />
+        <h3 data-i18n="home.steps"></h3>
+        <ol id="home-steps" class="steps"></ol>
+      </section>
+
+      <!-- Sources -->
+      <section class="page" data-page="sources">
+        <header class="page-head">
+          <h2 data-i18n="sources.title"></h2>
+          <button id="refresh-windows" class="ghost small" data-i18n="sources.refresh"></button>
+        </header>
+        <p class="lead" data-i18n="sources.hint"></p>
+
+        <h3 data-i18n="sources.selected"></h3>
+        <ul id="rules" class="list"></ul>
+        <p id="rules-empty" class="empty" data-i18n="sources.none"></p>
+
+        <h3 data-i18n="sources.open"></h3>
+        <ul id="windows" class="list"></ul>
+
+        <label class="row">
+          <span>
+            <strong data-i18n="sources.keep"></strong>
+            <small data-i18n="sources.keepHint"></small>
+          </span>
+          <span class="switch"><input type="checkbox" id="keep-last" /><span class="slider"></span></span>
         </label>
-        <label class="field color">
-          <span data-i18n="look.background"></span>
-          <input type="color" id="bg-color" />
-        </label>
-      </div>
-      <label class="field range">
-        <span><span data-i18n="look.opacity"></span> <output id="opacity-out"></output></span>
-        <input type="range" id="opacity" min="0" max="100" step="5" />
-      </label>
-      <label class="field range">
-        <span><span data-i18n="look.lines"></span> <output id="lines-out"></output></span>
-        <input type="range" id="max-lines" min="1" max="5" step="1" />
-      </label>
-      <label class="field range">
-        <span><span data-i18n="look.hide"></span> <output id="hide-out"></output></span>
-        <input type="range" id="hide-after" min="0" max="30" step="1" />
-      </label>
-      <label class="row">
-        <span><strong data-i18n="look.bold"></strong></span>
-        <span class="switch"><input type="checkbox" id="bold" /><span class="slider"></span></span>
-      </label>
-      <label class="row">
-        <span>
-          <strong data-i18n="look.original"></strong>
-          <small data-i18n="look.originalHint"></small>
-        </span>
-        <span class="switch"><input type="checkbox" id="show-original" /><span class="slider"></span></span>
-      </label>
-    </section>
-  </main>
+      </section>
+
+      <!-- Translation -->
+      <section class="page" data-page="translation">
+        <header class="page-head"><h2 data-i18n="lang.title"></h2></header>
+
+        <div class="group">
+          <label class="field">
+            <span data-i18n="lang.model"></span>
+            <select id="model"></select>
+          </label>
+          <div class="model-actions">
+            <button id="model-download" class="primary" data-i18n="lang.download"></button>
+            <button id="model-cancel" class="ghost" data-i18n="lang.cancel" hidden></button>
+            <button id="model-delete" class="ghost danger" data-i18n="lang.delete" hidden></button>
+            <span id="model-state" class="muted"></span>
+          </div>
+          <div id="progress" class="progress" hidden><div id="progress-bar"></div></div>
+        </div>
+
+        <div class="group">
+          <label class="field">
+            <span data-i18n="lang.target"></span>
+            <select id="target-lang"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="lang.provider"></span>
+            <select id="provider">
+              <option value="google">Google Translate</option>
+              <option value="my_memory">MyMemory</option>
+            </select>
+          </label>
+          <label class="row">
+            <span>
+              <strong data-i18n="lang.live"></strong>
+              <small data-i18n="lang.liveHint"></small>
+            </span>
+            <span class="switch"><input type="checkbox" id="live-partial" /><span class="slider"></span></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Subtitles -->
+      <section class="page" data-page="subtitles">
+        <header class="page-head">
+          <h2 data-i18n="look.title"></h2>
+          <button id="move-overlay" class="ghost small" data-i18n="look.move"></button>
+        </header>
+
+        <!-- A small "screen" that shows the subtitles with the current style. -->
+        <div class="preview" id="preview" aria-hidden="true">
+          <div class="preview-scene"></div>
+          <div class="preview-subs" id="preview-subs"></div>
+        </div>
+
+        <div class="group">
+          <div class="field">
+            <span data-i18n="look.layout"></span>
+            <div class="segmented two" id="orientation">
+              <button data-value="horizontal" data-i18n="look.horizontal"></button>
+              <button data-value="vertical" data-i18n="look.vertical"></button>
+            </div>
+          </div>
+          <div class="field">
+            <span data-i18n="look.position"></span>
+            <div class="segmented" id="anchor">
+              <button data-value="bottom" data-layout="horizontal" data-i18n="look.bottom"></button>
+              <button data-value="top" data-layout="horizontal" data-i18n="look.top"></button>
+              <button data-value="left" data-layout="vertical" data-i18n="look.left"></button>
+              <button data-value="right" data-layout="vertical" data-i18n="look.right"></button>
+              <button data-value="custom" data-i18n="look.custom"></button>
+            </div>
+          </div>
+          <label class="field range" data-layout="horizontal">
+            <span><span data-i18n="look.width"></span> <output id="width-out"></output></span>
+            <input type="range" id="width" min="20" max="100" step="5" />
+          </label>
+          <div class="grid-2" data-layout="vertical">
+            <label class="field range">
+              <span><span data-i18n="look.panelWidth"></span> <output id="panel-width-out"></output></span>
+              <input type="range" id="panel-width" min="10" max="50" step="1" />
+            </label>
+            <label class="field range">
+              <span><span data-i18n="look.panelHeight"></span> <output id="panel-height-out"></output></span>
+              <input type="range" id="panel-height" min="30" max="100" step="5" />
+            </label>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="field">
+            <span data-i18n="look.font"></span>
+            <button id="font-button" class="font-button"></button>
+          </div>
+          <label class="field range">
+            <span><span data-i18n="look.size"></span> <output id="font-size-out"></output></span>
+            <input type="range" id="font-size" min="12" max="72" step="1" />
+          </label>
+          <div class="grid-2">
+            <label class="field color">
+              <span data-i18n="look.text"></span>
+              <input type="color" id="text-color" />
+            </label>
+            <label class="field color">
+              <span data-i18n="look.background"></span>
+              <input type="color" id="bg-color" />
+            </label>
+          </div>
+          <label class="field range">
+            <span><span data-i18n="look.opacity"></span> <output id="opacity-out"></output></span>
+            <input type="range" id="opacity" min="0" max="100" step="5" />
+          </label>
+          <label class="row">
+            <span><strong data-i18n="look.bold"></strong></span>
+            <span class="switch"><input type="checkbox" id="bold" /><span class="slider"></span></span>
+          </label>
+        </div>
+
+        <div class="group">
+          <div class="grid-2">
+            <label class="field range">
+              <span><span data-i18n="look.lines"></span> <output id="lines-out"></output></span>
+              <input type="range" id="max-lines" min="1" max="15" step="1" />
+            </label>
+            <label class="field range">
+              <span><span data-i18n="look.hide"></span> <output id="hide-out"></output></span>
+              <input type="range" id="hide-after" min="0" max="30" step="1" />
+            </label>
+          </div>
+          <label class="row">
+            <span>
+              <strong data-i18n="look.original"></strong>
+              <small data-i18n="look.originalHint"></small>
+            </span>
+            <span class="switch"><input type="checkbox" id="show-original" /><span class="slider"></span></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- History and saving -->
+      <section class="page" data-page="history">
+        <header class="page-head"><h2 data-i18n="history.title"></h2></header>
+        <p class="lead" id="history-hint"></p>
+
+        <div class="group">
+          <div class="field">
+            <span data-i18n="history.shortcut"></span>
+            <div class="segmented" id="history-modifier">
+              <button data-value="ctrl">Ctrl</button>
+              <button data-value="shift">Shift</button>
+              <button data-value="ctrl_shift">Ctrl + Shift</button>
+            </div>
+          </div>
+          <label class="field range">
+            <span><span data-i18n="history.size"></span> <output id="history-size-out"></output></span>
+            <input type="range" id="history-size" min="5" max="200" step="5" />
+          </label>
+        </div>
+
+        <div class="group">
+          <label class="row">
+            <span>
+              <strong data-i18n="save.enabled"></strong>
+              <small data-i18n="save.hint"></small>
+            </span>
+            <span class="switch"><input type="checkbox" id="save-enabled" /><span class="slider"></span></span>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="save.original"></strong></span>
+            <span class="switch"><input type="checkbox" id="save-original" /><span class="slider"></span></span>
+          </label>
+          <div class="field">
+            <span data-i18n="save.folder"></span>
+            <div class="folder-row">
+              <span id="save-folder" class="folder-path"></span>
+              <button id="save-change" class="ghost small" data-i18n="save.change"></button>
+              <button id="save-open" class="ghost small" data-i18n="save.open"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interface: language, theme and colors -->
+      <section class="page" data-page="interface">
+        <header class="page-head"><h2 data-i18n="nav.interface"></h2></header>
+
+        <div class="group">
+          <label class="field">
+            <span data-i18n="general.language"></span>
+            <select id="ui-language"></select>
+          </label>
+          <div class="field">
+            <span data-i18n="theme.mode"></span>
+            <div class="segmented" id="theme-mode">
+              <button data-value="system" data-i18n="theme.system"></button>
+              <button data-value="light" data-i18n="theme.light"></button>
+              <button data-value="dark" data-i18n="theme.dark"></button>
+            </div>
+          </div>
+        </div>
+
+        <header class="page-head sub">
+          <h3 data-i18n="theme.title"></h3>
+          <button id="theme-reset-all" class="ghost small" data-i18n="theme.resetAll"></button>
+        </header>
+        <p class="lead" id="theme-editing"></p>
+        <ul id="theme-colors" class="color-list"></ul>
+        <p class="hint" data-i18n="theme.subtitleNote"></p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="font-dialog" class="font-dialog">
+    <div class="dialog-head">
+      <h2 data-i18n="font.title"></h2>
+      <button id="font-close" class="icon" data-i18n-title="font.close">✕</button>
+    </div>
+    <div id="font-preview" class="font-preview"></div>
+    <div class="dialog-tools">
+      <input type="text" id="font-search" data-i18n-placeholder="font.search" />
+      <button id="font-add" class="ghost small" data-i18n="font.add"></button>
+    </div>
+    <div class="font-lists">
+      <h3 id="custom-heading" data-i18n="font.yours"></h3>
+      <ul id="custom-fonts" class="font-list"></ul>
+      <h3 data-i18n="font.system"></h3>
+      <ul id="system-fonts" class="font-list"></ul>
+      <p id="fonts-empty" class="empty" data-i18n="font.none" hidden></p>
+    </div>
+  </dialog>
 
   <script src="i18n.js"></script>
+  <script src="locales/en.js"></script>
+  <script src="locales/zh.js"></script>
+  <script src="locales/hi.js"></script>
+  <script src="locales/es.js"></script>
+  <script src="locales/fr.js"></script>
+  <script src="locales/ar.js"></script>
+  <script src="locales/bn.js"></script>
+  <script src="locales/pt.js"></script>
+  <script src="locales/ru.js"></script>
+  <script src="locales/ur.js"></script>
+  <script src="locales/id.js"></script>
+  <script src="locales/tr.js"></script>
+  <script src="fonts.js"></script>
+  <script src="theme.js"></script>
   <script src="settings.js"></script>
 </body>
 </html>

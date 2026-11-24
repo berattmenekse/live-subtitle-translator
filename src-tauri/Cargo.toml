@@ -15,6 +15,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sherpa-onnx = "2"
@@ -31,6 +32,10 @@ features = [
     "Win32_UI_Accessibility",
     "Win32_System_Threading",
     "Win32_System_ProcessStatus",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemInformation",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_Graphics_DirectWrite",
 ]
 
 [profile.release]

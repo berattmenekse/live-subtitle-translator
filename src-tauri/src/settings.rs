@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -41,23 +42,44 @@ impl SourceRule {
     }
 }
 
+/// How the subtitles are laid out on screen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Orientation {
+    /// A wide bar at the top or bottom of the screen.
+    Horizontal,
+    /// A tall panel at the left or right edge; sentences run top to bottom.
+    Vertical,
+}
+
+/// Screen edge the subtitles stick to. `Top`/`Bottom` belong to the
+/// horizontal layout, `Left`/`Right` to the vertical one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Anchor {
     Bottom,
     Top,
+    Left,
+    Right,
     Custom,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct OverlayStyle {
+    pub orientation: Orientation,
     pub anchor: Anchor,
     /// Physical screen coordinates, only used when `anchor` is `Custom`.
     pub x: i32,
     pub y: i32,
+    /// Width of the horizontal bar, in percent of the screen width.
     pub width_percent: u32,
+    /// Size of the vertical panel, in percent of the screen width and height.
+    pub panel_width_percent: u32,
+    pub panel_height_percent: u32,
     pub font_size: u32,
+    /// A system font family name, or `custom:<file name>` for a font the user
+    /// added (see `fonts.rs`).
     pub font_family: String,
     pub bold: bool,
     pub text_color: String,
@@ -71,10 +93,13 @@ pub struct OverlayStyle {
 impl Default for OverlayStyle {
     fn default() -> Self {
         Self {
+            orientation: Orientation::Horizontal,
             anchor: Anchor::Bottom,
             x: 0,
             y: 0,
             width_percent: 70,
+            panel_width_percent: 24,
+            panel_height_percent: 80,
             font_size: 26,
             font_family: "Segoe UI".into(),
             bold: true,
@@ -88,9 +113,93 @@ impl Default for OverlayStyle {
     }
 }
 
-/// Interface languages that have translations in `ui/i18n.js` and in
+/// Interface languages that have translations in `ui/locales/` and in
 /// [`crate::tray_labels`]. The first entry is the default.
-pub const UI_LANGUAGES: [&str; 2] = ["en", "tr"];
+pub const UI_LANGUAGES: [&str; 12] = [
+    "en", "tr", "zh", "hi", "es", "fr", "ar", "bn", "pt", "ru", "ur", "id",
+];
+
+/// Key held together with the middle mouse button to open the history.
+/// Selectable because Ctrl + wheel zooms in browsers and some other apps.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[repr(u8)]
+pub enum HistoryModifier {
+    #[default]
+    Ctrl,
+    Shift,
+    CtrlShift,
+}
+
+/// Color theme of the settings window.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ThemeMode {
+    /// Follow the Windows light/dark setting.
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
+/// Theme choice plus the colors the user changed, kept separately for the
+/// light and the dark theme (a color picked for one rarely suits the other).
+///
+/// Only changed colors are stored, keyed by the token name used in the UI
+/// (`ui/theme.js`), for example `"accent": "#ff7a00"`. Missing keys use the
+/// built-in defaults, so new colors added in later versions just work.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AppearanceSettings {
+    pub theme: ThemeMode,
+    pub light: BTreeMap<String, String>,
+    pub dark: BTreeMap<String, String>,
+}
+
+impl AppearanceSettings {
+    /// Keeps only well formed entries: short lowercase token names and
+    /// `#rrggbb` colors. Anything else (hand edited files) is dropped.
+    fn sanitize(&mut self) {
+        for colors in [&mut self.light, &mut self.dark] {
+            colors.retain(|key, value| {
+                let key_ok = !key.is_empty()
+                    && key.len() <= 32
+                    && key.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+                let value_ok = value.len() == 7
+                    && value.starts_with('#')
+                    && value[1..].chars().all(|c| c.is_ascii_hexdigit());
+                key_ok && value_ok
+            });
+            for value in colors.values_mut() {
+                value.make_ascii_lowercase();
+            }
+            while colors.len() > 64 {
+                colors.pop_last();
+            }
+        }
+    }
+}
+
+/// Where finished translations are written as plain text.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TranscriptSettings {
+    pub enabled: bool,
+    /// Folder for the daily files. `None` uses `Documents/Live Subtitle Translator`.
+    pub folder: Option<String>,
+    /// Also write the recognized original sentence under each translation.
+    pub include_original: bool,
+}
+
+impl Default for TranscriptSettings {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            folder: None,
+            include_original: true,
+        }
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -109,6 +218,11 @@ pub struct Settings {
     /// Lower latency at the cost of a few extra requests.
     pub live_partial: bool,
     pub overlay: OverlayStyle,
+    /// How many finished sentences the history view (Ctrl + middle click) keeps.
+    pub history_size: u32,
+    pub history_modifier: HistoryModifier,
+    pub transcript: TranscriptSettings,
+    pub appearance: AppearanceSettings,
 }
 
 impl Default for Settings {
@@ -123,6 +237,10 @@ impl Default for Settings {
             provider: ProviderKind::Google,
             live_partial: true,
             overlay: OverlayStyle::default(),
+            history_size: 20,
+            history_modifier: HistoryModifier::Ctrl,
+            appearance: AppearanceSettings::default(),
+            transcript: TranscriptSettings::default(),
         }
     }
 }
@@ -157,10 +275,22 @@ impl Settings {
     pub fn sanitized(mut self) -> Self {
         let o = &mut self.overlay;
         o.width_percent = o.width_percent.clamp(20, 100);
+        o.panel_width_percent = o.panel_width_percent.clamp(10, 50);
+        o.panel_height_percent = o.panel_height_percent.clamp(30, 100);
         o.font_size = o.font_size.clamp(12, 72);
-        o.max_lines = o.max_lines.clamp(1, 5);
+        o.max_lines = o.max_lines.clamp(1, 15);
+        // An edge that does not belong to the layout falls back to its default.
+        o.anchor = match (o.orientation, o.anchor) {
+            (_, Anchor::Custom) => Anchor::Custom,
+            (Orientation::Horizontal, Anchor::Top) => Anchor::Top,
+            (Orientation::Horizontal, _) => Anchor::Bottom,
+            (Orientation::Vertical, Anchor::Left) => Anchor::Left,
+            (Orientation::Vertical, _) => Anchor::Right,
+        };
         o.background_opacity = o.background_opacity.clamp(0.0, 1.0);
         o.hide_after_secs = o.hide_after_secs.min(60);
+        self.history_size = self.history_size.clamp(5, 200);
+        self.appearance.sanitize();
         self.sources.retain(|rule| !rule.exe.trim().is_empty());
         if !UI_LANGUAGES.contains(&self.ui_language.as_str()) {
             self.ui_language = UI_LANGUAGES[0].into();
@@ -193,5 +323,25 @@ mod tests {
             ..Settings::default()
         };
         assert_eq!(settings.sanitized().ui_language, "en");
+    }
+
+    #[test]
+    fn invalid_theme_colors_are_dropped() {
+        let mut settings = Settings::default();
+        let dark = &mut settings.appearance.dark;
+        dark.insert("accent".into(), "#FF7A00".into());
+        dark.insert("bg".into(), "red".into());
+        dark.insert("Bad Key".into(), "#000000".into());
+        let dark = settings.sanitized().appearance.dark;
+        assert_eq!(dark.len(), 1);
+        assert_eq!(dark["accent"], "#ff7a00");
+    }
+
+    #[test]
+    fn anchor_follows_orientation() {
+        let mut settings = Settings::default();
+        settings.overlay.orientation = Orientation::Vertical;
+        settings.overlay.anchor = Anchor::Bottom;
+        assert_eq!(settings.sanitized().overlay.anchor, Anchor::Right);
     }
 }

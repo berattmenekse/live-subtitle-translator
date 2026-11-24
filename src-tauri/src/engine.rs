@@ -13,6 +13,7 @@ use crate::focus::{FocusWatcher, WindowInfo};
 use crate::models;
 use crate::overlay;
 use crate::settings::Settings;
+use crate::transcript::Transcript;
 use crate::translate::{Job, Translator};
 
 /// Every event the engine reacts to. All state lives on the engine thread and
@@ -24,9 +25,15 @@ pub enum EngineMsg {
     TranslateFailed(String),
     CaptureFailed { pid: u32, error: String },
     AsrFailed,
-    SettingsChanged(Settings),
+    /// Boxed because settings are large and every other message is small.
+    SettingsChanged(Box<Settings>),
     /// A model finished downloading; retry starting if one was missing.
     ModelInstalled,
+    /// Ctrl + middle click: show or hide the list of earlier sentences.
+    ToggleHistory,
+    CloseHistory,
+    /// Start or stop dragging the overlay to a new position.
+    Edit(bool),
     Shutdown,
 }
 
@@ -73,9 +80,9 @@ pub struct Line {
     translation_final: bool,
 }
 
-/// The overlay never shows more than 5 lines, a few extra are kept so that a
-/// late translation can still find its line.
-const KEPT_LINES: usize = 8;
+/// Lines kept beyond the history size, so a late translation of a sentence
+/// that just scrolled out can still find its line.
+const EXTRA_LINES: usize = 3;
 
 /// Unfinished sentences are re-translated at most this often.
 const PARTIAL_INTERVAL: Duration = Duration::from_millis(600);
@@ -93,6 +100,8 @@ pub struct Engine {
     tx: Sender<EngineMsg>,
     status: Arc<Mutex<Status>>,
     models_root: PathBuf,
+    /// Used when the user did not choose a folder for saved translations.
+    default_transcript_dir: PathBuf,
     settings: Settings,
     focus: Option<FocusWatcher>,
     // Field order matters for shutdown: the capture feeds the recognizer, so
@@ -102,7 +111,12 @@ pub struct Engine {
     asr: Option<Asr>,
     translator: Option<Translator>,
     foreground: Option<WindowInfo>,
+    /// Recent sentences: the newest are shown as subtitles, all of them in the
+    /// history view. Capped at `history_size` plus a few spare lines.
     lines: VecDeque<Line>,
+    history_open: bool,
+    editing: bool,
+    transcript: Option<Transcript>,
     last_partial: Option<(u64, Instant)>,
     idle_since: Instant,
 }
@@ -113,6 +127,7 @@ impl Engine {
         tx: Sender<EngineMsg>,
         status: Arc<Mutex<Status>>,
         models_root: PathBuf,
+        default_transcript_dir: PathBuf,
         settings: Settings,
     ) -> Self {
         Self {
@@ -120,6 +135,7 @@ impl Engine {
             tx,
             status,
             models_root,
+            default_transcript_dir,
             settings,
             focus: None,
             capture: None,
@@ -128,6 +144,9 @@ impl Engine {
             translator: None,
             foreground: None,
             lines: VecDeque::new(),
+            history_open: false,
+            editing: false,
+            transcript: None,
             last_partial: None,
             idle_since: Instant::now(),
         }
@@ -175,8 +194,16 @@ impl Engine {
                 self.asr = None;
                 self.set_status(State::Error, None, Notice::new("model_load_failed", None));
             }
-            EngineMsg::SettingsChanged(new) => self.apply_settings(new),
+            EngineMsg::SettingsChanged(new) => self.apply_settings(*new),
             EngineMsg::ModelInstalled => self.refresh(),
+            EngineMsg::ToggleHistory if !self.editing => self.set_history(!self.history_open),
+            EngineMsg::ToggleHistory => {}
+            EngineMsg::CloseHistory => self.set_history(false),
+            EngineMsg::Edit(editing) => {
+                self.set_history(false);
+                self.editing = editing;
+                let _ = overlay::set_edit_mode(&self.app, editing);
+            }
             EngineMsg::Shutdown => {}
         }
     }
@@ -185,7 +212,13 @@ impl Engine {
         let model_changed = new.model_id != self.settings.model_id;
         let style_changed = new.overlay != self.settings.overlay;
         let language_changed = new.target_lang != self.settings.target_lang;
+        let transcript_changed = new.transcript != self.settings.transcript;
         self.settings = new;
+
+        if transcript_changed {
+            self.transcript = None;
+        }
+        self.trim_lines();
 
         if model_changed {
             self.capture = None;
@@ -197,7 +230,7 @@ impl Engine {
             self.push_lines();
         }
         if style_changed {
-            let _ = overlay::apply_style(&self.app, &self.settings.overlay);
+            let _ = overlay::apply_style(&self.app, &self.settings.overlay, self.history_open);
         }
         self.refresh();
     }
@@ -207,11 +240,14 @@ impl Engine {
     fn refresh(&mut self) {
         if !self.settings.enabled {
             self.stop_all();
+            self.history_open = false;
+            self.editing = false;
             overlay::close(&self.app);
             self.set_status(State::Off, None, None);
             return;
         }
 
+        crate::focus::set_history_modifier(self.settings.history_modifier);
         if self.focus.is_none() {
             self.focus = FocusWatcher::start(self.tx.clone());
         }
@@ -219,6 +255,7 @@ impl Engine {
             self.translator = Some(Translator::start(self.tx.clone()));
         }
         let _ = overlay::open(&self.app, &self.settings.overlay);
+        self.open_transcript();
 
         let matched = self.foreground.as_ref().filter(|fg| {
             self.settings
@@ -286,7 +323,45 @@ impl Engine {
         self.translator = None;
         self.focus = None;
         self.foreground = None;
+        self.transcript = None;
         self.lines.clear();
+    }
+
+    /// Opens the transcript file when saving is enabled and it is not open yet.
+    fn open_transcript(&mut self) {
+        let config = &self.settings.transcript;
+        if !config.enabled || self.transcript.is_some() {
+            return;
+        }
+        let folder = config
+            .folder
+            .as_deref()
+            .map(PathBuf::from)
+            .unwrap_or_else(|| self.default_transcript_dir.clone());
+        match Transcript::open(&folder, config.include_original) {
+            Ok(transcript) => self.transcript = Some(transcript),
+            Err(error) => {
+                self.set_message(Notice::new("transcript_failed", Some(error.to_string())));
+            }
+        }
+    }
+
+    fn set_history(&mut self, open: bool) {
+        // History only exists while the subtitles are on screen.
+        let open = open && self.settings.enabled;
+        if open == self.history_open {
+            return;
+        }
+        self.history_open = open;
+        let _ = overlay::set_history(&self.app, &self.settings.overlay, open);
+        self.push_lines();
+    }
+
+    fn trim_lines(&mut self) {
+        let keep = self.settings.history_size as usize + EXTRA_LINES;
+        while self.lines.len() > keep {
+            self.lines.pop_front();
+        }
     }
 
     fn unload_if_idle(&mut self) {
@@ -313,9 +388,7 @@ impl Engine {
                     is_final,
                     translation_final: false,
                 });
-                while self.lines.len() > KEPT_LINES {
-                    self.lines.pop_front();
-                }
+                self.trim_lines();
             }
         }
 
@@ -357,14 +430,31 @@ impl Engine {
         if line.translation_final && !is_final {
             return;
         }
+        let first_final = is_final && !line.translation_final;
         line.translation = text;
         line.translation_final |= is_final;
+        if first_final
+            && let Some(transcript) = &mut self.transcript
+            && let Err(error) = transcript.write(&line.translation, &line.original)
+        {
+            self.transcript = None;
+            self.set_message(Notice::new("transcript_failed", Some(error.to_string())));
+        }
         self.push_lines();
         self.set_message(None);
     }
 
+    /// Sends the lines to the overlay. Normally only the few visible ones are
+    /// sent; the full list only while the history view is open, so the frequent
+    /// partial updates stay small.
     fn push_lines(&self) {
-        let lines: Vec<&Line> = self.lines.iter().collect();
+        let count = if self.history_open {
+            self.lines.len()
+        } else {
+            self.settings.overlay.max_lines as usize + 1
+        };
+        let skip = self.lines.len().saturating_sub(count);
+        let lines: Vec<&Line> = self.lines.iter().skip(skip).collect();
         let _ = self.app.emit_to(overlay::LABEL, "subtitles", lines);
     }
 

@@ -8,9 +8,11 @@ html, body {
   cursor: default;
 }
 
+[hidden] { display: none !important; }
+
 :root {
   --font-size: 26px;
-  --font-family: "Segoe UI";
+  --font-family: "Segoe UI", sans-serif;
   --font-weight: 700;
   --text-color: #ffffff;
   --bg: rgba(0, 0, 0, 0.55);
@@ -28,8 +30,6 @@ html, body {
   border: 2px dashed transparent;
 }
 
-body.top #stage { justify-content: flex-start; }
-
 #lines {
   display: flex;
   flex-direction: column;
@@ -43,13 +43,15 @@ body.top #stage { justify-content: flex-start; }
 
 .line {
   max-width: 100%;
+  box-sizing: border-box;
   padding: 2px 14px 4px;
   border-radius: 10px;
   background: var(--bg);
   text-align: center;
-  font-family: var(--font-family), "Segoe UI", sans-serif;
+  font-family: var(--font-family);
   color: var(--text-color);
   text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+  overflow-wrap: anywhere;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -72,9 +74,75 @@ body.top #stage { justify-content: flex-start; }
   opacity: .78;
 }
 
-/* Edit mode: the window accepts the mouse and can be dragged. */
+/* ---------- horizontal bar at the top: newest line under the older ones ---------- */
+
+body.top #stage { justify-content: flex-start; }
+
+/* ---------- vertical panel: sentences flow upwards, the newest is at the bottom ---------- */
+
+body.vertical #stage { justify-content: flex-end; align-items: stretch; overflow: hidden; }
+body.vertical #lines { align-items: stretch; gap: 8px; }
+body.vertical .line { text-align: start; padding: 6px 12px 8px; }
+
+/* ---------- history view (Ctrl + middle click) ---------- */
+
+body.history #stage {
+  justify-content: flex-start;
+  align-items: stretch;
+  background: rgba(10, 12, 18, .82);
+  border-color: rgba(255, 255, 255, .12);
+  border-style: solid;
+}
+
+#history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 8px;
+  color: #fff;
+  font: 600 14px "Segoe UI", "Nirmala UI", "Microsoft YaHei UI", sans-serif;
+}
+
+#history-close {
+  font: inherit;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 8px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+#history-close:hover { background: rgba(255, 255, 255, .22); }
+
+body.history #lines {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-items: stretch;
+  gap: 6px;
+  opacity: 1 !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .3) transparent;
+}
+/* Pushes a short list to the bottom while keeping a long one scrollable. */
+body.history #lines > :first-child { margin-top: auto; }
+body.history .line { text-align: start; }
+body.history .line.live { outline: 1px solid rgba(255, 255, 255, .35); }
+
+.empty-history {
+  color: rgba(255, 255, 255, .7);
+  font: 14px "Segoe UI", sans-serif;
+  text-align: center;
+  padding: 12px;
+}
+
+/* ---------- edit mode: the window accepts the mouse and can be dragged ---------- */
+
 body.editing #stage {
   border-color: rgba(99, 102, 241, .95);
+  border-style: dashed;
   background: rgba(99, 102, 241, .18);
   cursor: move;
 }
