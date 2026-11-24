@@ -1,0 +1,82 @@
+/* The window itself is transparent; only the subtitle boxes are painted. */
+html, body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+:root {
+  --font-size: 26px;
+  --font-family: "Segoe UI";
+  --font-weight: 700;
+  --text-color: #ffffff;
+  --bg: rgba(0, 0, 0, 0.55);
+}
+
+#stage {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 8px;
+  border-radius: 14px;
+  border: 2px dashed transparent;
+}
+
+body.top #stage { justify-content: flex-start; }
+
+#lines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  transition: opacity .35s ease;
+}
+
+#lines.hidden { opacity: 0; }
+
+.line {
+  max-width: 100%;
+  padding: 2px 14px 4px;
+  border-radius: 10px;
+  background: var(--bg);
+  text-align: center;
+  font-family: var(--font-family), "Segoe UI", sans-serif;
+  color: var(--text-color);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.line .translation {
+  display: block;
+  font-size: var(--font-size);
+  font-weight: var(--font-weight);
+  line-height: 1.4;
+}
+
+/* Recognized text that is still waiting for its translation. */
+.line .translation.pending { opacity: .6; font-style: italic; }
+
+.line .original {
+  display: block;
+  font-size: calc(var(--font-size) * .62);
+  font-weight: 400;
+  line-height: 1.35;
+  opacity: .78;
+}
+
+/* Edit mode: the window accepts the mouse and can be dragged. */
+body.editing #stage {
+  border-color: rgba(99, 102, 241, .95);
+  background: rgba(99, 102, 241, .18);
+  cursor: move;
+}
+/* Clicks must reach #stage, the drag region, not the text on top of it. */
+body.editing #lines { opacity: 1 !important; pointer-events: none; }

@@ -1,0 +1,13 @@
+# Rust / Tauri build output
+src-tauri/target/
+src-tauri/gen/
+
+# Node (only used for the Tauri CLI via npx)
+node_modules/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini

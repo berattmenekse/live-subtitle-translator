@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Subtitle Translator</title>
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>Live Subtitle Translator</h1>
+        <p id="status-text" class="status-text"></p>
+      </div>
+    </div>
+    <label class="switch big" title="">
+      <input type="checkbox" id="enabled" />
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <p id="status-message" class="banner" hidden></p>
+
+  <main>
+    <section class="card">
+      <h2 data-i18n="general.title"></h2>
+      <label class="field">
+        <span data-i18n="general.language"></span>
+        <select id="ui-language"></select>
+      </label>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <h2 data-i18n="sources.title"></h2>
+        <button id="refresh-windows" class="ghost" data-i18n="sources.refresh"></button>
+      </div>
+      <p class="hint" data-i18n="sources.hint"></p>
+
+      <h3 data-i18n="sources.selected"></h3>
+      <ul id="rules" class="list"></ul>
+      <p id="rules-empty" class="empty" data-i18n="sources.none"></p>
+
+      <h3 data-i18n="sources.open"></h3>
+      <ul id="windows" class="list"></ul>
+
+      <label class="row">
+        <span>
+          <strong data-i18n="sources.keep"></strong>
+          <small data-i18n="sources.keepHint"></small>
+        </span>
+        <span class="switch"><input type="checkbox" id="keep-last" /><span class="slider"></span></span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="lang.title"></h2>
+
+      <label class="field">
+        <span data-i18n="lang.model"></span>
+        <select id="model"></select>
+      </label>
+      <div class="model-actions">
+        <button id="model-download" class="primary" data-i18n="lang.download"></button>
+        <button id="model-cancel" class="ghost" data-i18n="lang.cancel" hidden></button>
+        <button id="model-delete" class="ghost danger" data-i18n="lang.delete" hidden></button>
+        <span id="model-state" class="muted"></span>
+      </div>
+      <div id="progress" class="progress" hidden><div id="progress-bar"></div></div>
+
+      <label class="field">
+        <span data-i18n="lang.target"></span>
+        <select id="target-lang"></select>
+      </label>
+
+      <label class="field">
+        <span data-i18n="lang.provider"></span>
+        <select id="provider">
+          <option value="google">Google Translate</option>
+          <option value="my_memory">MyMemory</option>
+        </select>
+      </label>
+
+      <label class="row">
+        <span>
+          <strong data-i18n="lang.live"></strong>
+          <small data-i18n="lang.liveHint"></small>
+        </span>
+        <span class="switch"><input type="checkbox" id="live-partial" /><span class="slider"></span></span>
+      </label>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <h2 data-i18n="look.title"></h2>
+        <button id="move-overlay" class="ghost" data-i18n="look.move"></button>
+      </div>
+
+      <div class="field">
+        <span data-i18n="look.position"></span>
+        <div class="segmented" id="anchor">
+          <button data-value="bottom" data-i18n="look.bottom"></button>
+          <button data-value="top" data-i18n="look.top"></button>
+          <button data-value="custom" data-i18n="look.custom"></button>
+        </div>
+      </div>
+
+      <label class="field range">
+        <span><span data-i18n="look.width"></span> <output id="width-out"></output></span>
+        <input type="range" id="width" min="20" max="100" step="5" />
+      </label>
+      <label class="field range">
+        <span><span data-i18n="look.size"></span> <output id="font-size-out"></output></span>
+        <input type="range" id="font-size" min="12" max="72" step="1" />
+      </label>
+      <label class="field">
+        <span data-i18n="look.font"></span>
+        <select id="font-family">
+          <option>Segoe UI</option>
+          <option>Arial</option>
+          <option>Calibri</option>
+          <option>Verdana</option>
+          <option>Tahoma</option>
+          <option>Consolas</option>
+        </select>
+      </label>
+      <div class="grid-2">
+        <label class="field color">
+          <span data-i18n="look.text"></span>
+          <input type="color" id="text-color" />
+        </label>
+        <label class="field color">
+          <span data-i18n="look.background"></span>
+          <input type="color" id="bg-color" />
+        </label>
+      </div>
+      <label class="field range">
+        <span><span data-i18n="look.opacity"></span> <output id="opacity-out"></output></span>
+        <input type="range" id="opacity" min="0" max="100" step="5" />
+      </label>
+      <label class="field range">
+        <span><span data-i18n="look.lines"></span> <output id="lines-out"></output></span>
+        <input type="range" id="max-lines" min="1" max="5" step="1" />
+      </label>
+      <label class="field range">
+        <span><span data-i18n="look.hide"></span> <output id="hide-out"></output></span>
+        <input type="range" id="hide-after" min="0" max="30" step="1" />
+      </label>
+      <label class="row">
+        <span><strong data-i18n="look.bold"></strong></span>
+        <span class="switch"><input type="checkbox" id="bold" /><span class="slider"></span></span>
+      </label>
+      <label class="row">
+        <span>
+          <strong data-i18n="look.original"></strong>
+          <small data-i18n="look.originalHint"></small>
+        </span>
+        <span class="switch"><input type="checkbox" id="show-original" /><span class="slider"></span></span>
+      </label>
+    </section>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# The prebuilt sherpa-onnx libraries for Windows are compiled with the static
+# C runtime (/MT). Rust must link the same runtime, otherwise the linker reports
+# mismatched CRT symbols. A side benefit is that the final .exe does not need
+# the Visual C++ Redistributable on the user's machine.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
