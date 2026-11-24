@@ -11,7 +11,6 @@
 [![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows11&logoColor=white)](#-requirements)
 [![Latest release](https://img.shields.io/github/v/release/berattmenekse/live-subtitle-translator?style=flat-square&color=ff8a3d&label=release)](https://github.com/berattmenekse/live-subtitle-translator/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/berattmenekse/live-subtitle-translator/total?style=flat-square&color=ffc861)](https://github.com/berattmenekse/live-subtitle-translator/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/berattmenekse/live-subtitle-translator/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/berattmenekse/live-subtitle-translator/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/Rust-stable-b7410e?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db?style=flat-square&logo=tauri&logoColor=white)](https://tauri.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3ecf8e?style=flat-square)](LICENSE)
