@@ -11,7 +11,8 @@ use serde::Serialize;
 pub struct ModelInfo {
     pub id: &'static str,
     pub name: &'static str,
-    /// ISO 639-1 code of the spoken language the model understands.
+    /// Code of the spoken language the model understands, in the form the
+    /// translation services expect it ("en", "zh-CN", ...).
     pub language: &'static str,
     pub download_mb: u32,
     #[serde(skip)]
@@ -43,6 +44,43 @@ pub const CATALOG: &[ModelInfo] = &[
         language: "en",
         download_mb: 296,
         archive: "sherpa-onnx-streaming-zipformer-en-2023-06-26",
+    },
+    // Other spoken languages. Only streaming models are listed, so every
+    // language gets the same live, word by word recognition as English.
+    ModelInfo {
+        id: "zh",
+        name: "Chinese",
+        language: "zh-CN",
+        download_mb: 126,
+        archive: "sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30",
+    },
+    ModelInfo {
+        id: "es-kroko",
+        name: "Spanish - Kroko",
+        language: "es",
+        download_mb: 118,
+        archive: "sherpa-onnx-streaming-zipformer-es-kroko-2025-08-06",
+    },
+    ModelInfo {
+        id: "fr-kroko",
+        name: "French - Kroko",
+        language: "fr",
+        download_mb: 54,
+        archive: "sherpa-onnx-streaming-zipformer-fr-kroko-2025-08-06",
+    },
+    ModelInfo {
+        id: "ru-vosk",
+        name: "Russian - Vosk",
+        language: "ru",
+        download_mb: 22,
+        archive: "sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16",
+    },
+    ModelInfo {
+        id: "bn-vosk",
+        name: "Bengali - Vosk",
+        language: "bn",
+        download_mb: 83,
+        archive: "sherpa-onnx-streaming-zipformer-bn-vosk-2026-02-09",
     },
 ];
 

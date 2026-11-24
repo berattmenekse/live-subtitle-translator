@@ -235,5 +235,11 @@ mod tests {
             println!("{kind:?}: {text}");
             assert!(!text.is_empty());
         }
+        // Speech models report Chinese as "zh-CN", the code both services use.
+        let text = provider_for(ProviderKind::Google)
+            .translate(&agent, "大家如果对我的研究感兴趣", "zh-CN", "tr")
+            .unwrap();
+        println!("Google zh-CN: {text}");
+        assert!(!text.is_empty());
     }
 }

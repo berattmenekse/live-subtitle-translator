@@ -182,7 +182,8 @@ mod tests {
 
     /// Needs a downloaded model. Run with:
     /// `$env:LST_MODEL_DIR="<model folder>"; cargo test -- --ignored`
-    /// The folder must contain `test_wavs/0.wav` as shipped in the archive.
+    /// The folder must contain a `test_wavs` folder with a .wav file, as
+    /// shipped in the model archives.
     #[test]
     #[ignore]
     fn recognizes_sample_wav() {
@@ -190,7 +191,13 @@ mod tests {
         let root = dir.parent().unwrap();
         let id = dir.file_name().unwrap().to_str().unwrap();
         let files = crate::models::locate(root, id).expect("model files");
-        let wave = sherpa_onnx::Wave::read(dir.join("test_wavs/0.wav").to_str().unwrap()).unwrap();
+        let sample = std::fs::read_dir(dir.join("test_wavs"))
+            .unwrap()
+            .filter_map(|e| e.ok().map(|e| e.path()))
+            .filter(|p| p.extension().is_some_and(|x| x == "wav"))
+            .min()
+            .expect("a wav file in test_wavs");
+        let wave = sherpa_onnx::Wave::read(sample.to_str().unwrap()).unwrap();
 
         let (events_tx, events_rx) = mpsc::channel();
         let asr = Asr::start(files, events_tx);

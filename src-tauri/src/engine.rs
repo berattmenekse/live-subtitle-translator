@@ -91,6 +91,18 @@ const PARTIAL_INTERVAL: Duration = Duration::from_millis(600);
 /// word fragments are mostly wrong and change completely a moment later.
 const PARTIAL_MIN_WORDS: usize = 3;
 
+/// Chinese and Japanese are written without spaces. For counting, two of
+/// their characters are treated as roughly one word.
+fn word_count(text: &str) -> usize {
+    let is_cjk = |c: char| matches!(c, '\u{3040}'..='\u{30ff}' | '\u{3400}'..='\u{9fff}' | '\u{f900}'..='\u{faff}');
+    let cjk = text.chars().filter(|&c| is_cjk(c)).count();
+    let words = text
+        .split_whitespace()
+        .filter(|word| !word.chars().any(is_cjk))
+        .count();
+    words + cjk / 2
+}
+
 /// The speech model is released after this long without a capture source, so
 /// an enabled but idle app gives back the ~100 MB the model occupies.
 const MODEL_IDLE_UNLOAD: Duration = Duration::from_secs(90);
@@ -374,7 +386,8 @@ impl Engine {
     }
 
     fn on_speech(&mut self, segment: u64, raw: String, is_final: bool) {
-        let text = sentence_case(&raw);
+        let english = self.source_language() == "en";
+        let text = sentence_case(&raw, english);
         match self.lines.iter_mut().find(|l| l.id == segment) {
             Some(line) => {
                 line.original = text.clone();
@@ -394,7 +407,7 @@ impl Engine {
 
         let send = is_final
             || (self.settings.live_partial
-                && text.split_whitespace().count() >= PARTIAL_MIN_WORDS
+                && word_count(&text) >= PARTIAL_MIN_WORDS
                 && self
                     .last_partial
                     .is_none_or(|(seg, at)| seg != segment || at.elapsed() >= PARTIAL_INTERVAL));
@@ -407,16 +420,20 @@ impl Engine {
         self.push_lines();
     }
 
+    /// Language of the speech, given by the selected speech model.
+    fn source_language(&self) -> &'static str {
+        models::find(&self.settings.model_id)
+            .map(|m| m.language)
+            .unwrap_or("en")
+    }
+
     fn translate(&self, segment: u64, text: String, is_final: bool) {
         let Some(translator) = &self.translator else { return };
-        let source = models::find(&self.settings.model_id)
-            .map(|m| m.language)
-            .unwrap_or("en");
         translator.submit(Job {
             segment,
             text,
             is_final,
-            source: source.into(),
+            source: self.source_language().into(),
             target: self.settings.target_lang.clone(),
             provider: self.settings.provider,
         });
@@ -495,9 +512,11 @@ fn label(window: &WindowInfo) -> String {
     }
 }
 
-/// Streaming models output either all caps or all lowercase text without
-/// punctuation. Translators handle normal sentence casing much better.
-fn sentence_case(text: &str) -> String {
+/// Some streaming models output all caps or all lowercase text. Translators
+/// handle normal sentence casing much better. Scripts without letter case
+/// (Chinese, Bengali, ...) pass through unchanged. The standalone "i" is only
+/// capitalized for English, where it is the pronoun "I".
+fn sentence_case(text: &str, english: bool) -> String {
     let has_lower = text.chars().any(char::is_lowercase);
     let has_upper = text.chars().any(char::is_uppercase);
     if has_lower && has_upper {
@@ -509,7 +528,7 @@ fn sentence_case(text: &str) -> String {
         if i > 0 {
             out.push(' ');
         }
-        let is_pronoun_i = word == "i" || word.starts_with("i'");
+        let is_pronoun_i = english && (word == "i" || word.starts_with("i'"));
         if i == 0 || is_pronoun_i {
             let mut chars = word.chars();
             if let Some(first) = chars.next() {
@@ -525,15 +544,27 @@ fn sentence_case(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::sentence_case;
+    use super::{sentence_case, word_count};
 
     #[test]
     fn sentence_case_fixes_all_caps() {
-        assert_eq!(sentence_case("HELLO I'M HERE AND I SAY HI"), "Hello I'm here and I say hi");
+        assert_eq!(sentence_case("HELLO I'M HERE AND I SAY HI", true), "Hello I'm here and I say hi");
     }
 
     #[test]
     fn sentence_case_keeps_mixed_text() {
-        assert_eq!(sentence_case("Hello World"), "Hello World");
+        assert_eq!(sentence_case("Hello World", true), "Hello World");
+    }
+
+    #[test]
+    fn sentence_case_leaves_other_languages_alone() {
+        assert_eq!(sentence_case("привет и пока", false), "Привет и пока");
+        assert_eq!(sentence_case("今天我们学习变量", false), "今天我们学习变量");
+    }
+
+    #[test]
+    fn word_count_handles_text_without_spaces() {
+        assert_eq!(word_count("today we learn"), 3);
+        assert_eq!(word_count("今天我们学习变量"), 4);
     }
 }

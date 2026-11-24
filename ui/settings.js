@@ -164,9 +164,10 @@ async function refreshModels() {
     ...models.map((m) => {
       const option = document.createElement("option");
       option.value = m.id;
-      // Models without a translation fall back to the name from the catalog.
+      // English models have their own translated names; for the other
+      // languages the native name of the language is shown ("Español").
       const key = `model.${m.id}`;
-      option.textContent = t(key) === key ? m.name : t(key);
+      option.textContent = t(key) === key ? languageName(m.language) : t(key);
       return option;
     })
   );

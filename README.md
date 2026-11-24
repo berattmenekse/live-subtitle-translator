@@ -48,9 +48,9 @@ and translated subtitles appear on top of everything while the audio plays.
   </tr>
   <tr>
     <td valign="top">
-      <h3>🌍 Free translation, 30+ languages</h3>
-      Google Translate web endpoint or MyMemory, no account or API key.
-      Unfinished sentences are translated while the speaker is still talking.
+      <h3>🌍 6 spoken languages, 30+ targets</h3>
+      Understands English, Chinese, Spanish, French, Russian and Bengali, and
+      translates into 30+ languages for free, no account or API key.
     </td>
     <td valign="top">
       <h3>🎨 Subtitles your way</h3>
@@ -116,7 +116,7 @@ Grab the latest version from **[Releases](https://github.com/berattmenekse/live-
 ## 🚀 Quick start
 
 1. **Open the app.** It lives in the system tray; click the tray icon to open the settings.
-2. **Translation** page: download a speech model and pick the language to translate into.
+2. **Translation** page: pick the language that is spoken in the video, download its speech model, and choose the language to translate into.
 3. **Sources** page: add an app with **Whole app**, or a single window or browser tab with **This tab**.
 4. Turn the switch on and bring that window to the front. Subtitles appear as soon as someone speaks.
 
