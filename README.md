@@ -227,7 +227,7 @@ Implement `TranslationProvider` in `translate.rs`, add a variant to
 
 </details>
 
-## 🛠️ Building from source
+## 🔧 Building from source
 
 <details>
 <summary><b>Prerequisites and commands</b></summary>
@@ -241,8 +241,12 @@ Implement `TranslationProvider` in `translate.rs`, add a variant to
 ```powershell
 cd src-tauri
 cargo run                   # debug build
-npx @tauri-apps/cli build   # optimized build and NSIS installer
+cd ..
+.\scripts\build-release.ps1   # optimized build and NSIS installer
 ```
+
+`build-release.ps1` removes the build machine's folder paths (which include
+the Windows user name) from the executable, so use it for anything you share.
 
 The first build downloads the prebuilt sherpa-onnx libraries (about 60 MB).
 

@@ -25,7 +25,14 @@ cargo run                              # debug build
 cargo clippy --all-targets             # lints, must be clean
 cargo test                             # unit tests
 cargo test -- --ignored                # tests that download models or call the translators
-npx @tauri-apps/cli build              # release build and NSIS installer
+```
+
+Build releases from the repository root with the script below. A plain
+`npx @tauri-apps/cli build` works too, but Rust then stores your local folder
+paths, including your Windows user name, inside the executable.
+
+```powershell
+.\scripts\build-release.ps1          # release build and NSIS installer
 ```
 
 > Windows **Smart App Control** blocks executables it does not know, which
