@@ -2271,11 +2271,12 @@ checksum = "4744e383959f0db86ede514b809b1c53251889093803c05267acc7d4e7030d70"
 
 [[package]]
 name = "live-subtitle-translator"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "bzip2 0.6.1",
  "serde",
  "serde_json",
+ "sha2 0.11.1",
  "sherpa-onnx",
  "tar",
  "tauri",

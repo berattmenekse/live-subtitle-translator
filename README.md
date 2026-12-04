@@ -272,7 +272,8 @@ Translations live in [`ui/locales/`](ui/locales). To add a language, copy
 ## 🧩 Speech models and their licenses
 
 Models are not part of the app. They are downloaded on request from the
-[sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)
+[sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models),
+checked against their published SHA-256 checksum before they are installed,
 and are covered by their own licenses:
 
 | Language | Model | Source | License |

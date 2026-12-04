@@ -10,6 +10,7 @@ STRINGS.bn = {
   "error.download_failed": "ডাউনলোড ব্যর্থ হয়েছে",
   "error.download_busy": "আরেকটি ডাউনলোড ইতিমধ্যে চলছে।",
   "error.delete_active_model": "সক্রিয় মডেল মুছে ফেলার আগে অনুবাদ বন্ধ করুন।",
+  "error.model_checksum": "ডাউনলোড করা স্পিচ মডেলটি প্রকাশিত চেকসামের সাথে মেলেনি, তাই ইনস্টল করা হয়নি। আবার চেষ্টা করুন।",
   "error.unknown_model": "অজানা স্পিচ মডেল।",
   "error.transcript_failed": "অনুবাদ সংরক্ষণ করা যায়নি",
   "error.font_type": "এই ফাইলটি সমর্থিত ফন্ট নয় (TTF, OTF, WOFF বা WOFF2)।",

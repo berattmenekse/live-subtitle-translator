@@ -10,6 +10,7 @@ STRINGS.ar = {
   "error.download_failed": "فشل التنزيل",
   "error.download_busy": "هناك تنزيل آخر قيد التشغيل بالفعل.",
   "error.delete_active_model": "أوقف الترجمة قبل حذف النموذج النشط.",
+  "error.model_checksum": "نموذج الكلام الذي تم تنزيله لا يطابق قيمة التحقق المنشورة ولم يتم تثبيته. يُرجى المحاولة مرة أخرى.",
   "error.unknown_model": "نموذج كلام غير معروف.",
   "error.transcript_failed": "تعذّر حفظ الترجمات",
   "error.font_type": "هذا الملف ليس خطًا مدعومًا (TTF أو OTF أو WOFF أو WOFF2).",

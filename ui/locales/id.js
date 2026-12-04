@@ -10,6 +10,7 @@ STRINGS.id = {
   "error.download_failed": "Unduhan gagal",
   "error.download_busy": "Unduhan lain sedang berjalan.",
   "error.delete_active_model": "Matikan terjemahan sebelum menghapus model yang aktif.",
+  "error.model_checksum": "Model suara yang diunduh tidak cocok dengan checksum yang dipublikasikan dan tidak dipasang. Silakan coba lagi.",
   "error.unknown_model": "Model suara tidak dikenal.",
   "error.transcript_failed": "Terjemahan tidak dapat disimpan",
   "error.font_type": "File ini bukan font yang didukung (TTF, OTF, WOFF, atau WOFF2).",

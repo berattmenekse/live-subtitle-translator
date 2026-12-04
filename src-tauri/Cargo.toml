@@ -1,6 +1,6 @@
 [package]
 name = "live-subtitle-translator"
-version = "0.2.1"
+version = "0.2.2"
 description = "Translates the audio of the focused Windows application into live subtitles."
 edition = "2024"
 license = "MIT"
@@ -23,6 +23,7 @@ wasapi = "0.27"
 ureq = { version = "3", features = ["json"] }
 bzip2 = "0.6"
 tar = "0.4"
+sha2 = "0.11"
 
 [dependencies.windows]
 version = "0.62"

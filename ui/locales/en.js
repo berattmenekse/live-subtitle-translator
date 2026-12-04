@@ -10,6 +10,7 @@ STRINGS.en = {
   "error.download_failed": "Download failed",
   "error.download_busy": "Another download is already running.",
   "error.delete_active_model": "Turn off translation before deleting the active model.",
+  "error.model_checksum": "The downloaded speech model did not match its published checksum and was not installed. Please try again.",
   "error.unknown_model": "Unknown speech model.",
   "error.transcript_failed": "Translations could not be saved",
   "error.font_type": "This file is not a supported font (TTF, OTF, WOFF or WOFF2).",

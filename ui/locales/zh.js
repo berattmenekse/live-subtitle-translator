@@ -10,6 +10,7 @@ STRINGS.zh = {
   "error.download_failed": "下载失败",
   "error.download_busy": "已有另一个下载正在进行。",
   "error.delete_active_model": "删除当前模型前，请先关闭翻译。",
+  "error.model_checksum": "下载的语音模型与公布的校验值不一致，未安装。请重试。",
   "error.unknown_model": "未知的语音模型。",
   "error.transcript_failed": "无法保存翻译",
   "error.font_type": "此文件不是受支持的字体（TTF、OTF、WOFF 或 WOFF2）。",

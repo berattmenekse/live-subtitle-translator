@@ -10,6 +10,7 @@ STRINGS.pt = {
   "error.download_failed": "O download falhou",
   "error.download_busy": "Já há outro download em andamento.",
   "error.delete_active_model": "Desative a tradução antes de excluir o modelo ativo.",
+  "error.model_checksum": "O modelo de fala baixado não corresponde à soma de verificação publicada e não foi instalado. Tente novamente.",
   "error.unknown_model": "Modelo de fala desconhecido.",
   "error.transcript_failed": "Não foi possível salvar as traduções",
   "error.font_type": "Este arquivo não é uma fonte compatível (TTF, OTF, WOFF ou WOFF2).",

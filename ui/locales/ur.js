@@ -10,6 +10,7 @@ STRINGS.ur = {
   "error.download_failed": "ڈاؤن لوڈ ناکام ہو گیا",
   "error.download_busy": "ایک اور ڈاؤن لوڈ پہلے سے جاری ہے۔",
   "error.delete_active_model": "فعال ماڈل حذف کرنے سے پہلے ترجمہ بند کریں۔",
+  "error.model_checksum": "ڈاؤن لوڈ کیا گیا اسپیچ ماڈل شائع شدہ چیک سم سے مطابقت نہیں رکھتا تھا، اس لیے انسٹال نہیں کیا گیا۔ دوبارہ کوشش کریں۔",
   "error.unknown_model": "نامعلوم اسپیچ ماڈل۔",
   "error.transcript_failed": "ترجمے محفوظ نہیں ہو سکے",
   "error.font_type": "یہ فائل معاون فونٹ نہیں ہے (TTF، OTF، WOFF یا WOFF2)۔",

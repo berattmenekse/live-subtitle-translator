@@ -762,7 +762,8 @@ async function init() {
     const p = e.payload;
     if (p.done) {
       downloading = null;
-      if (p.error && p.error !== "cancelled") showMessage(noticeText("download_failed", p.error));
+      if (p.error?.startsWith("error:")) showError(p.error);
+      else if (p.error && p.error !== "cancelled") showMessage(noticeText("download_failed", p.error));
       await refreshModels();
     } else {
       downloading = p.id;

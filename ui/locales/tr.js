@@ -10,6 +10,7 @@ STRINGS.tr = {
   "error.download_failed": "İndirme başarısız oldu",
   "error.download_busy": "Başka bir indirme zaten sürüyor.",
   "error.delete_active_model": "Etkin modeli silmeden önce çeviriyi kapatın.",
+  "error.model_checksum": "İndirilen ses modeli yayınlanan sağlama değeriyle eşleşmedi ve kurulmadı. Lütfen tekrar deneyin.",
   "error.unknown_model": "Bilinmeyen ses modeli.",
   "error.transcript_failed": "Çeviriler kaydedilemedi",
   "error.font_type": "Bu dosya desteklenen bir yazı tipi değil (TTF, OTF, WOFF veya WOFF2).",

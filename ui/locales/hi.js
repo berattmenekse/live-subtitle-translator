@@ -10,6 +10,7 @@ STRINGS.hi = {
   "error.download_failed": "डाउनलोड विफल रहा",
   "error.download_busy": "एक और डाउनलोड पहले से चल रहा है।",
   "error.delete_active_model": "सक्रिय मॉडल हटाने से पहले अनुवाद बंद करें।",
+  "error.model_checksum": "डाउनलोड किया गया स्पीच मॉडल प्रकाशित चेकसम से मेल नहीं खाया, इसलिए इंस्टॉल नहीं किया गया। कृपया फिर से कोशिश करें।",
   "error.unknown_model": "अज्ञात स्पीच मॉडल।",
   "error.transcript_failed": "अनुवाद सहेजे नहीं जा सके",
   "error.font_type": "यह फ़ाइल समर्थित फ़ॉन्ट नहीं है (TTF, OTF, WOFF या WOFF2)।",

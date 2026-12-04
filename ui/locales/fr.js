@@ -10,6 +10,7 @@ STRINGS.fr = {
   "error.download_failed": "Le téléchargement a échoué",
   "error.download_busy": "Un autre téléchargement est déjà en cours.",
   "error.delete_active_model": "Désactivez la traduction avant de supprimer le modèle actif.",
+  "error.model_checksum": "Le modèle vocal téléchargé ne correspond pas à sa somme de contrôle publiée et n'a pas été installé. Veuillez réessayer.",
   "error.unknown_model": "Modèle vocal inconnu.",
   "error.transcript_failed": "Les traductions n'ont pas pu être enregistrées",
   "error.font_type": "Ce fichier n'est pas une police prise en charge (TTF, OTF, WOFF ou WOFF2).",

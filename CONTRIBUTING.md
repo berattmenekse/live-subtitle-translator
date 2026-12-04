@@ -61,7 +61,9 @@ to the provider list in `ui/index.html`.
 
 **Add a speech model.** Add an entry to `CATALOG` in
 `src-tauri/src/models.rs` (streaming transducer models from the sherpa-onnx
-`asr-models` release), and test it with
+`asr-models` release) with the SHA-256 of its `.tar.bz2` archive (shown as
+"digest" in the GitHub release API, or computed with `Get-FileHash`), and
+test it with
 `$env:LST_MODEL_DIR="<model folder>"; cargo test recognizes_sample_wav -- --ignored --nocapture`.
 
 **Dependencies changed?** Regenerate the license list with
