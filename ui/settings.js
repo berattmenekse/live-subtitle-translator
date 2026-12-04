@@ -77,6 +77,8 @@ function addRule(rule) {
 
 function renderRules() {
   const list = $("rules");
+  // Rebuilding would remove the title field the user is typing in.
+  if (list.contains(document.activeElement)) return;
   list.replaceChildren();
   $("rules-empty").hidden = settings.sources.length > 0;
 
@@ -747,7 +749,12 @@ async function init() {
 
   await listen("status", (e) => renderStatus(e.payload));
   await listen("settings-changed", (e) => {
+    // Every save comes back as this event. When nothing changed elsewhere
+    // (tray menu, overlay drag), re-rendering would only disturb the control
+    // the user is working with.
+    const unchanged = JSON.stringify(e.payload) === JSON.stringify(settings);
     settings = e.payload;
+    if (unchanged) return;
     changeLanguage(settings.ui_language);
     render();
   });

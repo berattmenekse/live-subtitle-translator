@@ -211,7 +211,12 @@ pub fn download(
 
     remove_unquantized_duplicates(&temp_dir);
     let _ = fs::remove_dir_all(&final_dir);
-    fs::rename(&temp_dir, &final_dir).map_err(|e| e.to_string())?;
+    if let Err(error) = fs::rename(&temp_dir, &final_dir) {
+        // Do not leave the extracted files behind when they cannot be moved
+        // into place (for example while another program holds the folder).
+        let _ = fs::remove_dir_all(&temp_dir);
+        return Err(error.to_string());
+    }
     Ok(())
 }
 

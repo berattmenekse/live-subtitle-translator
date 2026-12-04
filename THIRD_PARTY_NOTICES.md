@@ -188,7 +188,7 @@ SOFTWARE.
 | [phf_generator](https://github.com/rust-phf/rust-phf) | 0.13.1 | MIT | [LICENSE](#text-ec5d7c323662) |
 | [phf_macros](https://github.com/rust-phf/rust-phf) | 0.13.1 | MIT | [LICENSE](#text-ec5d7c323662) |
 | [phf_shared](https://github.com/rust-phf/rust-phf) | 0.13.1 | MIT | [LICENSE](#text-ec5d7c323662) |
-| [pin-project-lite](https://github.com/taiki-e/pin-project-lite) | 0.2.18 | Apache-2.0 OR MIT | [LICENSE-APACHE](#text-4bf96504d6e8), [LICENSE-MIT](#text-30fefc3a7d6a) |
+| [pin-project-lite](https://github.com/taiki-e/pin-project-lite) | 0.2.19 | Apache-2.0 OR MIT | [LICENSE-APACHE](#text-4bf96504d6e8), [LICENSE-MIT](#text-30fefc3a7d6a) |
 | [pkg-config](https://github.com/rust-lang/pkg-config-rs) | 0.3.34 | MIT OR Apache-2.0 | [LICENSE-APACHE](#text-954f335b8baf), [LICENSE-MIT](#text-84e1bbfebd74) |
 | [plist](https://github.com/ebarnard/rust-plist/) | 1.10.4 | MIT | [LICENCE](#text-5b0ae40d1a35) |
 | [png](https://github.com/image-rs/image-png) | 0.18.1 | MIT OR Apache-2.0 | [LICENSE-APACHE](#text-954f335b8baf), [LICENSE-MIT](#text-80cdd90699e4) |

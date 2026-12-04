@@ -168,7 +168,9 @@ fn run(shared: &Shared, events: Sender<EngineMsg>) {
         .timeout_global(Some(Duration::from_secs(6)))
         .build()
         .into();
-    let mut cache: HashMap<(String, String), String> = HashMap::new();
+    // Keyed by everything that changes the result, so switching the service
+    // or the spoken language never shows a translation made for the old one.
+    let mut cache: HashMap<(ProviderKind, String, String, String), String> = HashMap::new();
 
     loop {
         let job = {
@@ -189,7 +191,7 @@ fn run(shared: &Shared, events: Sender<EngineMsg>) {
             }
         };
 
-        let key = (job.target.clone(), job.text.clone());
+        let key = (job.provider, job.source.clone(), job.target.clone(), job.text.clone());
         let result = match cache.get(&key) {
             Some(hit) => Ok(hit.clone()),
             None => provider_for(job.provider).translate(&agent, &job.text, &job.source, &job.target),

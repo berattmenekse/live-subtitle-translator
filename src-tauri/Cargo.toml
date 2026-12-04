@@ -1,6 +1,6 @@
 [package]
 name = "live-subtitle-translator"
-version = "0.2.0"
+version = "0.2.1"
 description = "Translates the audio of the focused Windows application into live subtitles."
 edition = "2024"
 license = "MIT"
