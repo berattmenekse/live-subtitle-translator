@@ -5,6 +5,7 @@ STRINGS.hi = {
   "general.title": "सामान्य",
   "general.language": "इंटरफ़ेस की भाषा",
   "error.translate_failed": "अनुवाद विफल रहा",
+  "error.translate_fallback": "अनुवाद सेवा जवाब नहीं दे रही है, इसलिए फ़िलहाल बैकअप सेवा का उपयोग हो रहा है",
   "error.capture_failed": "ऑडियो कैप्चर विफल रहा",
   "error.model_load_failed": "स्पीच मॉडल लोड नहीं हो सका। इसे फिर से डाउनलोड करके देखें।",
   "error.download_failed": "डाउनलोड विफल रहा",

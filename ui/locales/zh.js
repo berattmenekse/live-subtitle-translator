@@ -5,6 +5,7 @@ STRINGS.zh = {
   "general.title": "常规",
   "general.language": "界面语言",
   "error.translate_failed": "翻译失败",
+  "error.translate_fallback": "翻译服务没有响应，暂时改用备用服务",
   "error.capture_failed": "音频捕获失败",
   "error.model_load_failed": "无法加载语音模型。请尝试重新下载。",
   "error.download_failed": "下载失败",

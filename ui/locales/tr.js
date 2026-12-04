@@ -5,6 +5,7 @@ STRINGS.tr = {
   "general.title": "Genel",
   "general.language": "Arayüz dili",
   "error.translate_failed": "Çeviri başarısız oldu",
+  "error.translate_fallback": "Çeviri servisi yanıt vermiyor, şimdilik yedek servis kullanılıyor",
   "error.capture_failed": "Ses yakalanamadı",
   "error.model_load_failed": "Ses modeli yüklenemedi. Modeli yeniden indirmeyi deneyin.",
   "error.download_failed": "İndirme başarısız oldu",

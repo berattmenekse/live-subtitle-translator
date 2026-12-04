@@ -5,6 +5,7 @@ STRINGS.fr = {
   "general.title": "Général",
   "general.language": "Langue de l'interface",
   "error.translate_failed": "La traduction a échoué",
+  "error.translate_fallback": "Le service de traduction ne répond pas, le service de secours est utilisé pour le moment",
   "error.capture_failed": "La capture audio a échoué",
   "error.model_load_failed": "Le modèle vocal n'a pas pu être chargé. Essayez de le télécharger à nouveau.",
   "error.download_failed": "Le téléchargement a échoué",

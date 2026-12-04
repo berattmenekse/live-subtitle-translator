@@ -5,6 +5,7 @@ STRINGS.id = {
   "general.title": "Umum",
   "general.language": "Bahasa antarmuka",
   "error.translate_failed": "Terjemahan gagal",
+  "error.translate_fallback": "Layanan terjemahan tidak merespons, jadi untuk sementara layanan cadangan digunakan",
   "error.capture_failed": "Gagal menangkap audio",
   "error.model_load_failed": "Model suara tidak dapat dimuat. Coba unduh lagi.",
   "error.download_failed": "Unduhan gagal",

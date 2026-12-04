@@ -167,7 +167,9 @@ application, such as your notes, is in front.
 > time, and heavy use can be temporarily blocked. **MyMemory** is an official
 > free API, but its daily limit (a few thousand characters without an account)
 > runs out after a few minutes of a lecture. Choose the service under
-> **Translation → Translation service**.
+> **Translation → Translation service**. If the chosen service stops
+> responding, the app switches to the other one by itself, shows a notice,
+> and tries the chosen service again after five minutes.
 
 > [!NOTE]
 > No accounts, no API keys, no analytics. Settings are stored in
@@ -264,6 +266,11 @@ cargo test -- --ignored     # network and model tests, downloads data
 ## 🌐 Interface languages
 
 English · 中文 · हिन्दी · Español · Français · العربية · বাংলা · Português · Русский · اردو · Bahasa Indonesia · Türkçe
+
+On first start the app uses your Windows display language when it is one of
+these, and English otherwise. It also translates into that language when it is
+a supported target. You can change both at any time; the language is only read
+on your computer.
 
 Translations live in [`ui/locales/`](ui/locales). To add a language, copy
 `en.js`, translate it and follow the steps at the top of

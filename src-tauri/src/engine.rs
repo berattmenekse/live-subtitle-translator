@@ -23,6 +23,9 @@ pub enum EngineMsg {
     Speech { segment: u64, text: String, is_final: bool },
     Translated { segment: u64, text: String, is_final: bool },
     TranslateFailed(String),
+    /// The chosen translation service stopped responding and the backup is
+    /// used (`Some("Google Translate → MyMemory")`), or it works again (`None`).
+    TranslateFallback(Option<String>),
     CaptureFailed { pid: u32, error: String },
     AsrFailed,
     /// Boxed because settings are large and every other message is small.
@@ -195,6 +198,10 @@ impl Engine {
             EngineMsg::TranslateFailed(error) => {
                 self.set_message(Notice::new("translate_failed", Some(error)));
             }
+            EngineMsg::TranslateFallback(Some(detail)) => {
+                self.set_message(Notice::new("translate_fallback", Some(detail)));
+            }
+            EngineMsg::TranslateFallback(None) => self.clear_message("translate_fallback"),
             EngineMsg::CaptureFailed { pid, error } => {
                 if self.capture.as_ref().is_some_and(|c| c.pid == pid) {
                     self.capture = None;
@@ -458,7 +465,9 @@ impl Engine {
             self.set_message(Notice::new("transcript_failed", Some(error.to_string())));
         }
         self.push_lines();
-        self.set_message(None);
+        // A translation arrived, so an earlier failure is over. The backup
+        // notice stays until the chosen service works again.
+        self.clear_message("translate_failed");
     }
 
     /// Sends the lines to the overlay. Normally only the few visible ones are
@@ -493,6 +502,18 @@ impl Engine {
             status.clone()
         };
         let _ = self.app.emit_to("settings", "status", snapshot);
+    }
+
+    /// Removes the current notice if it is the given one.
+    fn clear_message(&self, key: &str) {
+        let shown = self
+            .status
+            .lock()
+            .ok()
+            .and_then(|status| status.message.as_ref().map(|m| m.key == key));
+        if shown == Some(true) {
+            self.set_message(None);
+        }
     }
 
     fn set_message(&self, message: Option<Notice>) {

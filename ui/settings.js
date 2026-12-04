@@ -457,15 +457,25 @@ async function renderHistory() {
   $("history-size-out").textContent = settings.history_size;
   $("save-enabled").checked = settings.transcript.enabled;
   $("save-original").checked = settings.transcript.include_original;
-  const folder = await invoke("transcript_folder");
-  $("save-folder").textContent = folder;
-  $("save-folder").title = folder;
+  // The resolved folder only changes with the setting, so it is asked for once
+  // instead of on every render.
+  const setting = settings.transcript.folder ?? null;
+  if (shownFolder.setting !== setting) {
+    shownFolder = { setting, path: await invoke("transcript_folder") };
+  }
+  $("save-folder").textContent = shownFolder.path;
+  $("save-folder").title = shownFolder.path;
 }
+
+let shownFolder = { setting: undefined, path: "" };
 
 // ---------- font picker ----------
 
 let systemFonts = null;
 let customFonts = [];
+// Rows of the font picker by font value, so selecting a font only moves the
+// highlight instead of rebuilding a few hundred rows.
+let fontItems = new Map();
 
 async function renderFontButton() {
   const value = settings.overlay.font_family;
@@ -480,7 +490,7 @@ async function openFontDialog() {
   systemFonts ??= await invoke("list_system_fonts");
   customFonts = await invoke("list_custom_fonts");
   $("font-search").value = "";
-  renderFontLists();
+  buildFontLists();
   renderFontPreview(settings.overlay.font_family);
   $("font-dialog").showModal();
   $("font-search").focus();
@@ -498,14 +508,26 @@ function renderFontPreview(value) {
 }
 
 function selectFont(value) {
-  update((s) => (s.overlay.font_family = value));
-  renderFontLists();
+  settings.overlay.font_family = value;
+  markActiveFont();
   renderFontPreview(value);
+  renderFontButton();
+  renderPreview();
+  save();
+}
+
+function markActiveFont() {
+  for (const item of $("font-dialog").querySelectorAll(".font-list li.active")) {
+    item.classList.remove("active");
+  }
+  fontItems.get(settings.overlay.font_family)?.classList.add("active");
 }
 
 function fontRow(value, label, removable) {
   const item = document.createElement("li");
   item.classList.toggle("active", value === settings.overlay.font_family);
+  item.dataset.search = label.toLowerCase();
+  fontItems.set(value, item);
 
   const pick = document.createElement("button");
   pick.className = "font-pick";
@@ -533,7 +555,7 @@ function fontRow(value, label, removable) {
         customFonts = await invoke("list_custom_fonts");
         settings = await invoke("get_settings");
         render();
-        renderFontLists();
+        buildFontLists();
         renderFontPreview(settings.overlay.font_family);
       } catch (error) {
         showError(error);
@@ -544,20 +566,32 @@ function fontRow(value, label, removable) {
   return item;
 }
 
-function renderFontLists() {
-  const query = $("font-search").value.trim().toLowerCase();
-  const matches = (label) => !query || label.toLowerCase().includes(query);
-
-  const custom = customFonts.filter((f) => matches(f.name));
-  $("custom-heading").hidden = custom.length === 0;
+// Builds every row once per opening of the dialog.
+function buildFontLists() {
+  fontItems = new Map();
   $("custom-fonts").replaceChildren(
-    ...custom.map((f) => fontRow(CUSTOM_FONT_PREFIX + f.file, f.name, true))
+    ...customFonts.map((f) => fontRow(CUSTOM_FONT_PREFIX + f.file, f.name, true))
   );
-  for (const f of custom) ensureFont(CUSTOM_FONT_PREFIX + f.file);
+  for (const f of customFonts) ensureFont(CUSTOM_FONT_PREFIX + f.file);
+  $("system-fonts").replaceChildren(...(systemFonts ?? []).map((name) => fontRow(name, name, false)));
+  filterFontLists();
+}
 
-  const system = (systemFonts ?? []).filter(matches);
-  $("system-fonts").replaceChildren(...system.map((name) => fontRow(name, name, false)));
-  $("fonts-empty").hidden = custom.length + system.length > 0;
+// Searching only hides and shows rows that already exist.
+function filterFontLists() {
+  const query = $("font-search").value.trim().toLowerCase();
+  let customShown = 0;
+  let shown = 0;
+  for (const item of fontItems.values()) {
+    const visible = !query || item.dataset.search.includes(query);
+    item.hidden = !visible;
+    if (visible) {
+      shown += 1;
+      if (item.parentElement.id === "custom-fonts") customShown += 1;
+    }
+  }
+  $("custom-heading").hidden = customShown === 0;
+  $("fonts-empty").hidden = shown > 0;
 }
 
 // ---------- render everything ----------
@@ -679,12 +713,13 @@ function bind() {
 
   $("font-button").addEventListener("click", openFontDialog);
   $("font-close").addEventListener("click", () => $("font-dialog").close());
-  $("font-search").addEventListener("input", renderFontLists);
+  $("font-search").addEventListener("input", filterFontLists);
   $("font-add").addEventListener("click", async () => {
     try {
       const added = await invoke("add_custom_font");
       if (!added) return;
       customFonts = await invoke("list_custom_fonts");
+      buildFontLists();
       selectFont(CUSTOM_FONT_PREFIX + added.file);
       await ensureFont(CUSTOM_FONT_PREFIX + added.file);
     } catch (error) {

@@ -5,6 +5,7 @@ STRINGS.bn = {
   "general.title": "সাধারণ",
   "general.language": "ইন্টারফেসের ভাষা",
   "error.translate_failed": "অনুবাদ ব্যর্থ হয়েছে",
+  "error.translate_fallback": "অনুবাদ সেবা সাড়া দিচ্ছে না, তাই আপাতত বিকল্প সেবা ব্যবহার করা হচ্ছে",
   "error.capture_failed": "অডিও ধরা যায়নি",
   "error.model_load_failed": "স্পিচ মডেল লোড করা যায়নি। আবার ডাউনলোড করে দেখুন।",
   "error.download_failed": "ডাউনলোড ব্যর্থ হয়েছে",

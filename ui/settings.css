@@ -569,6 +569,10 @@ button.danger:hover:not(:disabled) { color: var(--danger); border-color: var(--d
   to { opacity: 1; transform: none; }
 }
 .font-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+/* Only the list may shrink and scroll. The preview has overflow: hidden, which
+   would otherwise let the column squeeze it below its text height. */
+.font-dialog[open] > :not(.font-lists) { flex: none; }
+.font-dialog[open] > .font-lists { flex: 1 1 auto; }
 
 .dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 0; }
 .dialog-head h2 { margin: 0; font: 650 17px var(--display); }
@@ -593,7 +597,16 @@ button.danger:hover:not(:disabled) { color: var(--danger); border-color: var(--d
 .font-lists h3:first-child { margin-top: 0; }
 
 .font-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
-.font-list li { display: flex; align-items: center; gap: 4px; border-radius: 10px; }
+.font-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 10px;
+  /* Rows outside the visible part of the list are skipped until scrolled to,
+     so a few hundred fonts do not have to be laid out at once. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 58px;
+}
 .font-list li.active { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 
 .font-pick {

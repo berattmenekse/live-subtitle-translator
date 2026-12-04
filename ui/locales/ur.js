@@ -5,6 +5,7 @@ STRINGS.ur = {
   "general.title": "عمومی",
   "general.language": "انٹرفیس کی زبان",
   "error.translate_failed": "ترجمہ ناکام ہو گیا",
+  "error.translate_fallback": "ترجمے کی سروس جواب نہیں دے رہی، اس لیے فی الحال بیک اپ سروس استعمال ہو رہی ہے",
   "error.capture_failed": "آڈیو حاصل نہیں ہو سکی",
   "error.model_load_failed": "اسپیچ ماڈل لوڈ نہیں ہو سکا۔ اسے دوبارہ ڈاؤن لوڈ کر کے دیکھیں۔",
   "error.download_failed": "ڈاؤن لوڈ ناکام ہو گیا",

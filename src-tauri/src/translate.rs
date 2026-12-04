@@ -2,7 +2,7 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::Value;
 use ureq::Agent;
@@ -161,6 +161,62 @@ impl Drop for Translator {
     }
 }
 
+/// How long a service that failed is skipped before it is tried again. In the
+/// meantime every sentence goes straight to the backup service instead of
+/// waiting for the same timeout again.
+const RETRY_FAILED_AFTER: Duration = Duration::from_secs(300);
+
+/// What changed about the backup service with one translation.
+#[derive(Debug, PartialEq, Eq)]
+enum FallbackChange {
+    Unchanged,
+    /// The chosen service failed; the backup is used from now on.
+    Started { failed: ProviderKind, backup: ProviderKind },
+    /// The chosen service works again.
+    Ended,
+}
+
+/// Remembers which service failed recently.
+#[derive(Default)]
+struct Fallback {
+    down: Option<(ProviderKind, Instant)>,
+}
+
+impl Fallback {
+    /// Translates with the chosen service, or with the backup when the chosen
+    /// one fails or failed less than `RETRY_FAILED_AFTER` ago. `call` does the
+    /// actual request, which keeps this logic testable without a network.
+    fn translate(
+        &mut self,
+        chosen: ProviderKind,
+        now: Instant,
+        mut call: impl FnMut(ProviderKind) -> Result<String, String>,
+    ) -> (Result<String, String>, FallbackChange) {
+        let backup = chosen.backup();
+        let chosen_is_down = self
+            .down
+            .is_some_and(|(kind, until)| kind == chosen && now < until);
+        if chosen_is_down {
+            return (call(backup), FallbackChange::Unchanged);
+        }
+        match call(chosen) {
+            Ok(text) => {
+                let was_down = self.down.take_if(|(kind, _)| *kind == chosen).is_some();
+                let change = if was_down { FallbackChange::Ended } else { FallbackChange::Unchanged };
+                (Ok(text), change)
+            }
+            Err(error) => {
+                self.down = Some((chosen, now + RETRY_FAILED_AFTER));
+                match call(backup) {
+                    Ok(text) => (Ok(text), FallbackChange::Started { failed: chosen, backup }),
+                    // Both failed: report the chosen service's error.
+                    Err(_) => (Err(error), FallbackChange::Unchanged),
+                }
+            }
+        }
+    }
+}
+
 fn run(shared: &Shared, events: Sender<EngineMsg>) {
     // One agent for the whole session keeps the HTTPS connection alive, which
     // saves a TLS handshake (often 100+ ms) on every subtitle line.
@@ -171,6 +227,7 @@ fn run(shared: &Shared, events: Sender<EngineMsg>) {
     // Keyed by everything that changes the result, so switching the service
     // or the spoken language never shows a translation made for the old one.
     let mut cache: HashMap<(ProviderKind, String, String, String), String> = HashMap::new();
+    let mut fallback = Fallback::default();
 
     loop {
         let job = {
@@ -194,7 +251,22 @@ fn run(shared: &Shared, events: Sender<EngineMsg>) {
         let key = (job.provider, job.source.clone(), job.target.clone(), job.text.clone());
         let result = match cache.get(&key) {
             Some(hit) => Ok(hit.clone()),
-            None => provider_for(job.provider).translate(&agent, &job.text, &job.source, &job.target),
+            None => {
+                let (result, change) = fallback.translate(job.provider, Instant::now(), |kind| {
+                    provider_for(kind).translate(&agent, &job.text, &job.source, &job.target)
+                });
+                match change {
+                    FallbackChange::Unchanged => {}
+                    FallbackChange::Started { failed, backup } => {
+                        let detail = format!("{} → {}", failed.label(), backup.label());
+                        let _ = events.send(EngineMsg::TranslateFallback(Some(detail)));
+                    }
+                    FallbackChange::Ended => {
+                        let _ = events.send(EngineMsg::TranslateFallback(None));
+                    }
+                }
+                result
+            }
         };
 
         match result {
@@ -221,6 +293,63 @@ fn run(shared: &Shared, events: Sender<EngineMsg>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    use ProviderKind::{Google, MyMemory};
+
+    fn answer(failing: &[ProviderKind]) -> impl FnMut(ProviderKind) -> Result<String, String> + '_ {
+        move |kind| {
+            if failing.contains(&kind) {
+                Err(format!("{kind:?} down"))
+            } else {
+                Ok(format!("from {kind:?}"))
+            }
+        }
+    }
+
+    #[test]
+    fn uses_the_chosen_service_when_it_works() {
+        let mut fallback = Fallback::default();
+        let (result, change) = fallback.translate(Google, Instant::now(), answer(&[]));
+        assert_eq!(result.unwrap(), "from Google");
+        assert_eq!(change, FallbackChange::Unchanged);
+    }
+
+    #[test]
+    fn switches_to_the_backup_and_skips_the_failed_service() {
+        let mut fallback = Fallback::default();
+        let start = Instant::now();
+        let (result, change) = fallback.translate(Google, start, answer(&[Google]));
+        assert_eq!(result.unwrap(), "from MyMemory");
+        assert_eq!(change, FallbackChange::Started { failed: Google, backup: MyMemory });
+
+        // The next sentence does not try Google again while it is marked down.
+        let mut asked = Vec::new();
+        let (result, _) = fallback.translate(Google, start + Duration::from_secs(10), |kind| {
+            asked.push(kind);
+            Ok("ok".into())
+        });
+        assert!(result.is_ok());
+        assert_eq!(asked, vec![MyMemory]);
+    }
+
+    #[test]
+    fn returns_to_the_chosen_service_after_the_retry_delay() {
+        let mut fallback = Fallback::default();
+        let start = Instant::now();
+        let _ = fallback.translate(Google, start, answer(&[Google]));
+        let later = start + RETRY_FAILED_AFTER + Duration::from_secs(1);
+        let (result, change) = fallback.translate(Google, later, answer(&[]));
+        assert_eq!(result.unwrap(), "from Google");
+        assert_eq!(change, FallbackChange::Ended);
+    }
+
+    #[test]
+    fn reports_the_chosen_service_error_when_both_fail() {
+        let mut fallback = Fallback::default();
+        let (result, change) = fallback.translate(MyMemory, Instant::now(), answer(&[Google, MyMemory]));
+        assert_eq!(result.unwrap_err(), "MyMemory down");
+        assert_eq!(change, FallbackChange::Unchanged);
+    }
 
     /// Talks to the real services, so it is opt-in: `cargo test -- --ignored`
     #[test]

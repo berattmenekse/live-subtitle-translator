@@ -44,7 +44,8 @@ function applyTranslations(root = document) {
   }
 }
 
-// Target languages for the subtitles. Codes are what the translation services expect.
+// Target languages for the subtitles. Codes are what the translation services
+// expect. Keep in step with TARGET_LANGUAGES in src-tauri/src/settings.rs.
 const TARGET_LANGUAGES = [
   ["tr", "Türkçe"], ["en", "English"], ["de", "Deutsch"], ["fr", "Français"],
   ["es", "Español"], ["it", "Italiano"], ["pt", "Português"], ["nl", "Nederlands"],

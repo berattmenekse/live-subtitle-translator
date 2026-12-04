@@ -5,6 +5,7 @@ STRINGS.ar = {
   "general.title": "عام",
   "general.language": "لغة الواجهة",
   "error.translate_failed": "فشلت الترجمة",
+  "error.translate_fallback": "خدمة الترجمة لا تستجيب، لذا تُستخدم الخدمة الاحتياطية حاليًا",
   "error.capture_failed": "فشل التقاط الصوت",
   "error.model_load_failed": "تعذّر تحميل نموذج الكلام. حاول تنزيله مرة أخرى.",
   "error.download_failed": "فشل التنزيل",

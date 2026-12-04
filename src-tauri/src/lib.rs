@@ -23,6 +23,7 @@ mod commands;
 mod engine;
 mod focus;
 mod fonts;
+mod locale;
 mod models;
 mod overlay;
 mod settings;
@@ -93,25 +94,40 @@ pub(crate) fn update_settings(
     change: impl FnOnce(&mut Settings),
 ) -> Result<Settings, String> {
     let state = app.state::<AppState>();
-    let updated = {
+    // Saving and informing the engine happen while the lock is held, so two
+    // quick saves from different threads are always applied in order and an
+    // older state can never overwrite a newer one on disk.
+    let (previous, updated) = {
         let mut guard = state.settings.lock().map_err(|e| e.to_string())?;
+        let previous = guard.clone();
         let mut next = guard.clone();
         change(&mut next);
-        *guard = next.sanitized();
-        guard.clone()
+        let updated = next.sanitized();
+        updated.save(&state.config_dir).map_err(|e| e.to_string())?;
+        *guard = updated.clone();
+        let _ = state.engine_tx.send(EngineMsg::SettingsChanged(Box::new(updated.clone())));
+        (previous, updated)
     };
-    updated.save(&state.config_dir).map_err(|e| e.to_string())?;
-    let _ = state.engine_tx.send(EngineMsg::SettingsChanged(Box::new(updated.clone())));
+
+    // The tray menu and the window theme are only touched when they change.
+    // Setting the theme makes WebView2 re-evaluate the page's color scheme,
+    // which is wasted work on every slider move or font change.
     if let Ok(tray) = state.tray.lock()
         && let Some(items) = tray.as_ref()
     {
-        let [open, toggle, quit] = tray_labels(&updated.ui_language);
-        let _ = items.open.set_text(open);
-        let _ = items.toggle.set_text(toggle);
-        let _ = items.toggle.set_checked(updated.enabled);
-        let _ = items.quit.set_text(quit);
+        if previous.ui_language != updated.ui_language {
+            let [open, toggle, quit] = tray_labels(&updated.ui_language);
+            let _ = items.open.set_text(open);
+            let _ = items.toggle.set_text(toggle);
+            let _ = items.quit.set_text(quit);
+        }
+        if previous.enabled != updated.enabled {
+            let _ = items.toggle.set_checked(updated.enabled);
+        }
     }
-    if let Some(window) = app.get_webview_window("settings") {
+    if previous.appearance.theme != updated.appearance.theme
+        && let Some(window) = app.get_webview_window("settings")
+    {
         let _ = window.set_theme(window_theme(&updated));
     }
     let _ = app.emit_to("settings", "settings-changed", &updated);
@@ -249,6 +265,15 @@ pub fn run() {
                 .join("Live Subtitle Translator");
             let first_run = !Settings::file_path(&config_dir).exists();
             let mut settings = Settings::load(&config_dir);
+            if first_run {
+                // Start in the user's own language, read locally from Windows.
+                // Saved right away so this happens only once; later changes in
+                // the settings are always kept.
+                if let Some(tag) = locale::system_language() {
+                    settings.apply_system_language(&tag);
+                }
+                let _ = settings.save(&config_dir);
+            }
             // Translation always starts switched off. Every other setting is
             // restored, but the app must never begin listening to audio on
             // its own just because it was on when the app was last closed.

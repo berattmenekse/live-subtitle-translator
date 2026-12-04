@@ -5,6 +5,7 @@ STRINGS.en = {
   "general.title": "General",
   "general.language": "Interface language",
   "error.translate_failed": "Translation failed",
+  "error.translate_fallback": "The translation service is not responding, so the backup service is used for now",
   "error.capture_failed": "Audio capture failed",
   "error.model_load_failed": "The speech model could not be loaded. Try downloading it again.",
   "error.download_failed": "Download failed",

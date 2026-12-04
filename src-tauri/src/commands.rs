@@ -21,8 +21,10 @@ pub fn get_settings(state: State<'_, AppState>) -> Settings {
     state.settings()
 }
 
+/// Async so it runs off the main thread: writing the file and informing the
+/// engine never holds up the windows while a slider is being dragged.
 #[tauri::command]
-pub fn save_settings(app: AppHandle, settings: Settings) -> Result<Settings, String> {
+pub async fn save_settings(app: AppHandle, settings: Settings) -> Result<Settings, String> {
     crate::update_settings(&app, |current| *current = settings)
 }
 

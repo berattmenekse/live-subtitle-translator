@@ -5,6 +5,7 @@ STRINGS.ru = {
   "general.title": "Общие",
   "general.language": "Язык интерфейса",
   "error.translate_failed": "Не удалось перевести",
+  "error.translate_fallback": "Сервис перевода не отвечает, поэтому пока используется резервный сервис",
   "error.capture_failed": "Не удалось захватить звук",
   "error.model_load_failed": "Не удалось загрузить речевую модель. Попробуйте скачать её снова.",
   "error.download_failed": "Не удалось скачать",

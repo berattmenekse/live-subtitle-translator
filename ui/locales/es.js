@@ -5,6 +5,7 @@ STRINGS.es = {
   "general.title": "General",
   "general.language": "Idioma de la interfaz",
   "error.translate_failed": "La traducción falló",
+  "error.translate_fallback": "El servicio de traducción no responde, así que por ahora se usa el servicio de respaldo",
   "error.capture_failed": "No se pudo capturar el audio",
   "error.model_load_failed": "No se pudo cargar el modelo de voz. Intenta descargarlo de nuevo.",
   "error.download_failed": "La descarga falló",

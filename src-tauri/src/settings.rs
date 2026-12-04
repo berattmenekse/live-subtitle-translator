@@ -13,6 +13,23 @@ pub enum ProviderKind {
     MyMemory,
 }
 
+impl ProviderKind {
+    /// The service used while this one is not responding.
+    pub fn backup(self) -> Self {
+        match self {
+            ProviderKind::Google => ProviderKind::MyMemory,
+            ProviderKind::MyMemory => ProviderKind::Google,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            ProviderKind::Google => "Google Translate",
+            ProviderKind::MyMemory => "MyMemory",
+        }
+    }
+}
+
 /// A user selected audio source.
 ///
 /// `exe` always has to match the foreground process name. When `title` is set,
@@ -180,6 +197,14 @@ impl AppearanceSettings {
     }
 }
 
+/// Subtitle target languages, the same codes as `TARGET_LANGUAGES` in
+/// `ui/i18n.js`. Keep both lists in step.
+pub const TARGET_LANGUAGES: [&str; 34] = [
+    "tr", "en", "de", "fr", "es", "it", "pt", "nl", "pl", "ru", "uk", "ar", "fa", "he", "hi", "bn",
+    "ur", "ja", "ko", "zh-CN", "zh-TW", "id", "vi", "th", "sv", "no", "da", "fi", "el", "cs", "ro",
+    "hu", "bg", "az",
+];
+
 /// Where finished translations are written as plain text.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -246,6 +271,42 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// First run only: shows the interface in the Windows display language
+    /// when it is one of the interface languages (English otherwise), and
+    /// translates into it when it is a supported target language.
+    /// `tag` is a BCP 47 name such as "tr-TR" or "zh-Hant-TW".
+    pub fn apply_system_language(&mut self, tag: &str) {
+        let lower = tag.to_ascii_lowercase();
+        let primary = lower.split(['-', '_']).next().unwrap_or_default();
+        // Old ISO codes that Windows may still report.
+        let primary = match primary {
+            "in" => "id",
+            "iw" => "he",
+            "nb" | "nn" => "no",
+            other => other,
+        };
+
+        self.ui_language = if UI_LANGUAGES.contains(&primary) {
+            primary.to_owned()
+        } else {
+            UI_LANGUAGES[0].to_owned()
+        };
+
+        let target = if primary == "zh" {
+            let traditional = ["hant", "tw", "hk", "mo"]
+                .iter()
+                .any(|part| lower.split(['-', '_']).any(|p| p == *part));
+            if traditional { "zh-TW" } else { "zh-CN" }
+        } else {
+            primary
+        };
+        // Translating English speech into English would be pointless, so an
+        // English system keeps the default target.
+        if target != "en" && TARGET_LANGUAGES.contains(&target) {
+            self.target_lang = target.to_owned();
+        }
+    }
+
     pub fn file_path(config_dir: &Path) -> PathBuf {
         config_dir.join("settings.json")
     }
@@ -335,6 +396,26 @@ mod tests {
         let dark = settings.sanitized().appearance.dark;
         assert_eq!(dark.len(), 1);
         assert_eq!(dark["accent"], "#ff7a00");
+    }
+
+    #[test]
+    fn system_language_sets_interface_and_target() {
+        let cases = [
+            ("tr-TR", "tr", "tr"),
+            ("en-US", "en", "tr"),
+            ("de-DE", "en", "de"),
+            ("pt-BR", "pt", "pt"),
+            ("zh-CN", "zh", "zh-CN"),
+            ("zh-Hant-TW", "zh", "zh-TW"),
+            ("nb-NO", "en", "no"),
+            ("in-ID", "id", "id"),
+            ("xx", "en", "tr"),
+        ];
+        for (tag, ui, target) in cases {
+            let mut settings = Settings::default();
+            settings.apply_system_language(tag);
+            assert_eq!((settings.ui_language.as_str(), settings.target_lang.as_str()), (ui, target), "{tag}");
+        }
     }
 
     #[test]

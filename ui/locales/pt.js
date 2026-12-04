@@ -5,6 +5,7 @@ STRINGS.pt = {
   "general.title": "Geral",
   "general.language": "Idioma da interface",
   "error.translate_failed": "A tradução falhou",
+  "error.translate_fallback": "O serviço de tradução não está respondendo, então o serviço reserva está sendo usado por enquanto",
   "error.capture_failed": "Falha ao capturar o áudio",
   "error.model_load_failed": "Não foi possível carregar o modelo de fala. Tente baixá-lo novamente.",
   "error.download_failed": "O download falhou",
